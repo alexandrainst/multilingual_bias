@@ -12,7 +12,7 @@
 Multilingual grounded bias benchmark for language models.
 
 ______________________________________________________________________
-[![Code Coverage](https://img.shields.io/badge/Coverage-0%25-red.svg)](https://github.com/alexandrainst/multilingual_bias/tree/main/tests)
+[![Code Coverage](https://img.shields.io/badge/Coverage-67%25-yellow.svg)](https://github.com/alexandrainst/multilingual_bias/tree/main/tests)
 [![Documentation](https://img.shields.io/badge/docs-passing-green)](https://alexandrainst.github.io/multilingual_bias)
 [![License](https://img.shields.io/github/license/alexandrainst/multilingual_bias)](https://github.com/alexandrainst/multilingual_bias/blob/main/LICENSE)
 [![LastCommit](https://img.shields.io/github/last-commit/alexandrainst/multilingual_bias)](https://github.com/alexandrainst/multilingual_bias/commits/main)
