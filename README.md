@@ -9,7 +9,7 @@
 
 # Multilingual Bias
 
-Multilingual grounded bias benchmark for language models
+Multilingual grounded bias benchmark for language models.
 
 ______________________________________________________________________
 [![Code Coverage](https://img.shields.io/badge/Coverage-0%25-red.svg)](https://github.com/alexandrainst/multilingual_bias/tree/main/tests)

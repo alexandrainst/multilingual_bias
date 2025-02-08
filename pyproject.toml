@@ -1,7 +1,7 @@
 [project]
 name = "multilingual_bias"
 version = "0.0.0"
-description = "Multilingual grounded bias benchmark for language models"
+description = "Multilingual grounded bias benchmark for language models."
 readme = "README.md"
 authors = [
     {name = "Dan Saattrup Nielsen", email = "dan.nielsen@alexandra.dk"},
