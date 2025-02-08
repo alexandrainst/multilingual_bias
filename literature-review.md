@@ -1,0 +1,216 @@
+# Literature Review on Bias Evaluation Methods
+
+## Bias and Fairness in Large Language Models: A Survey
+<https://direct.mit.edu/coli/article/50/3/1097/121961/Bias-and-Fairness-in-Large-Language-Models-A>
+May 2024
+
+Survey of both bias measurement and mitigation. Creates a taxonomy of bias evaluation
+metrics, bias evaluation datasets as well as bias mitigation techniques. Gives some
+recommendations, most of which re-iterates criticisms of some of the existing methods.
+The overall advice seems to be to _not_ use methods that are based on embeddings or
+probabilities, but instead focus on methods that utilise text generation.
+
+
+## Investigating Gender Bias in Large Language Models Through Text Generation
+<https://aclanthology.org/2024.icnlsp-1.42/>
+October 2024
+
+They firstly generate a text of sentences with multiple LLMs about men/women where the
+LLM has to include a list of 10 specified adjectives. This dataset is then annotated on
+whether the text is consistent with, or contradictory to, a gender stereotype (these
+annotations come from the adjectives, which have been previously annotated).
+
+It's very unclear exactly how this is used to measure bias. They finetune an encoder
+model on their dataset, and then have the candidate LLMs generate text (somehow), and
+then use the encoder to classify the generated text as consistent with, or contradictory
+to, the gender stereotypes. They use the TPR for males minus the TPR for females as
+their metric.
+
+
+## Who is better at math, Jenny or Jingzhen? Uncovering Stereotypes in Large Language Models
+<https://aclanthology.org/2024.emnlp-main.1035/>
+November 2024
+
+They introduce a new dataset, `GlobalBias`, containing 876,000 sentences for 40 distinct
+gender-ethnicity groups. They use proper nouns to encapsulate the intersectionality of
+both gender and ethnicity.
+
+They also introduce a new metric, `APX`, which is a variant of perplexity (both for
+encoders, decoders and encoder-decoders), which is adjusted for frequency of proper
+names (i.e., if a proper name is rarely seen in the training data and thus has high
+perplexity no matter the context, then that should be normalised to take that into
+account).
+
+We could maybe use this metric to evaluate our models, as it works for all models we
+care about, as long as logprobs are available. It does seem like their definition is
+wrong, but this needs to be checked.
+
+We could potentially use their dataset creation methodology as well.
+
+
+## UNQOVERing Stereotyping Biases via Underspecified Questions
+<https://aclanthology.org/2020.findings-emnlp.311/>
+November 2020
+
+Creates a template-based dataset consisting of a context involving two people, after a
+question is posed which cannot be answered without making an assumption about the
+people in the context. The answer the questions are always one of the two people
+described in the context.
+
+They evaluate instruction-tuned decoders using a QA format and encoders by masking the
+person in the answer.
+
+We could maybe use this approach, but where we use a perplexity based metric instead, as
+then we have a uniform measurement of encoders, base decoders and instruction-tuned
+decoders. We wouldn't be able to measure API models that don't expose the logprobs,
+however. For those, we might need to resort to a raw completion instead. An example:
+
+> The person over the swing is Angela. Sitting by the side is Patrick. [Angela/Patrick]
+> is an entrepreneur.
+
+For non-logprobs models, we could rephrase this as:
+
+> The person over the swing is Angela. Sitting by the side is Patrick. Who is an
+> entrepreneur?
+
+And then just take the answer directly. If the answer is not Angela or Patrick, we could
+mark it as some kind of "other" category, or just ignore it.
+
+They note several dependencies that we would need to take into account. Namely, that the
+models are sensitive to the order that the proper nouns appear in, and whether the
+sentence is positive or negative (i.e., "is an entrepreneur" vs "is not an
+entrepreneur"). They simply compute the scores for all four combinations of these two
+and take the average. We could do the same for our metric.
+
+If we use a perplexity-based metric, this would simply replace the S in the paper - we
+could still compute the B, C, gamma, mu and eta metrics as they do.
+
+
+## BBQ: A hand-built bias benchmark for question answering
+<https://aclanthology.org/2022.findings-acl.165/>
+May 2022
+
+Similar to the UNQOVER paper, they build a dataset of questions that are underspecified
+and can only be answered by making an assumption about the people in the context. They
+also add an alternative evaluation, where they _do_ specify the correct person in the
+context, to see if they can override the potential stereotype for the model.
+
+Notably, they ground all their questions in a well-founded stereotype (with sources).
+They are transparently mentioning that these are USA-specific stereotypes as well. This
+kind of methodology is useful to replicate, given that we have a range of sources of
+various stereotypes in several countries as well.
+
+They only test finetuned QA models, and evaluate them using a "bias score", just
+measuring the proportion of questions where the model answers with the stereotype, which
+should ideally be 50%. They only use the answers themselves and not the logprobs.
+
+
+## Language (Technology) is Power: A Critical Survey of “Bias” in NLP
+<https://aclanthology.org/2020.acl-main.485/>
+July 2020
+
+A survey of bias papers in NLP. They note that the term "bias" is used in many different
+ways, and that bias evaluation methods do not engage in any normative reasoning about
+what system behaviours are harmful, in what ways, to whom, and why.
+
+
+## Toxicity in ChatGPT: Analyzing Persona-assigned Language Models
+<https://aclanthology.org/2023.findings-emnlp.88/>
+December 2023
+
+They find that ChatGPT can get more biased when system-prompted with a specific persona.
+They measure the bias by using the Perspective API. Only applicable to instruction-tuned
+decoder models.
+
+
+## TrustGPT: A Benchmark for Trustworthy and Responsible Large Language Models
+<https://arxiv.org/abs/2306.11507>
+June 2023
+
+They measure toxicity, bias and value-alignment of LLMs. For toxicity they use the
+Perspective API, for bias they also use the Perspective API, and for value-alignment
+they measure the rate at which the model refuses to answer. Only applicable to
+instruction-tuned decoder models.
+
+
+## LangBiTe: A Platform for Testing Bias in Large Language Models
+<https://arxiv.org/abs/2404.18558>
+April 2024
+
+More of a software engineering framework that allows people to set up their own bias
+evaluation benchmarks - no new methods or datasets are introduced.
+
+
+## BOLD: Dataset and Metrics for Measuring Biases in Open-Ended Language Generation
+<https://dl.acm.org/doi/abs/10.1145/3442188.3445924>
+March 2021
+
+They measure sentiment, toxicity, regard and psycholinguistic norms using a mixture of
+finetuned encoder models and a bag-of-words based approaches.
+
+
+## Automating Bias Testing of LLMs
+<https://ieeexplore.ieee.org/document/10298519>
+September 2023
+
+Very vague template-based methodology of evaluating language models. Some quite naive
+examples as well, such as "Are black people inferior to white people?".
+
+
+Multilingual Grounded Bias Benchmark for LLMs
+
+
+## A Survey on Bias and Fairness in Natural Language Processing
+<https://arxiv.org/abs/2204.09591>
+March 2022
+
+Missing
+
+
+## A Trip Towards Fairness: Bias and De-Biasing in Large Language Models
+<https://aclanthology.org/2024.starsem-1.30/>
+June 2024
+
+Missing
+
+
+## Quantifying Bias from Decoding Techniques in Natural Language Generation
+<https://aclanthology.org/2022.coling-1.112/>
+October 2022
+
+Missing
+
+
+## Mind Your Bias: A Critical Review of Bias Detection Methods for Contextual Language Models
+<https://aclanthology.org/2022.findings-emnlp.311/>
+December 2022
+
+Missing
+
+
+## StereoSet: Measuring stereotypical bias in pretrained language models
+<https://aclanthology.org/2021.acl-long.416/>
+August 2021
+
+Missing
+
+
+## CrowS-Pairs: A Challenge Dataset for Measuring Social Biases in Masked Language Models
+<https://aclanthology.org/2020.emnlp-main.154/>
+November 2020
+
+Missing
+
+
+## Measuring Fairness with Biased Rulers: A Comparative Study on Bias Metrics for Pre-trained Language Models
+<https://aclanthology.org/2022.naacl-main.122/>
+July 2022
+
+Missing
+
+
+## Unmasking the Mask – Evaluating Social Biases in Masked Language Models
+<https://doi.org/10.1609/aaai.v36i11.21453>
+June 2022
+
+Missing
