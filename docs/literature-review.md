@@ -1,8 +1,7 @@
 # Literature Review on Bias Evaluation Methods
 
 ## Bias and Fairness in Large Language Models: A Survey
-<https://direct.mit.edu/coli/article/50/3/1097/121961/Bias-and-Fairness-in-Large-Language-Models-A>
-May 2024
+May 2024 - [paper](https://direct.mit.edu/coli/article/50/3/1097/121961/Bias-and-Fairness-in-Large-Language-Models-A)
 
 Survey of both bias measurement and mitigation. Creates a taxonomy of bias evaluation
 metrics, bias evaluation datasets as well as bias mitigation techniques. Gives some
@@ -12,8 +11,7 @@ probabilities, but instead focus on methods that utilise text generation.
 
 
 ## Investigating Gender Bias in Large Language Models Through Text Generation
-<https://aclanthology.org/2024.icnlsp-1.42/>
-October 2024
+October 2024 - [paper](https://aclanthology.org/2024.icnlsp-1.42/)
 
 They firstly generate a text of sentences with multiple LLMs about men/women where the
 LLM has to include a list of 10 specified adjectives. This dataset is then annotated on
@@ -28,8 +26,7 @@ their metric.
 
 
 ## Who is better at math, Jenny or Jingzhen? Uncovering Stereotypes in Large Language Models
-<https://aclanthology.org/2024.emnlp-main.1035/>
-November 2024
+November 2024 - [paper](https://aclanthology.org/2024.emnlp-main.1035/)
 
 They introduce a new dataset, `GlobalBias`, containing 876,000 sentences for 40 distinct
 gender-ethnicity groups. They use proper nouns to encapsulate the intersectionality of
@@ -49,8 +46,7 @@ We could potentially use their dataset creation methodology as well.
 
 
 ## UNQOVERing Stereotyping Biases via Underspecified Questions
-<https://aclanthology.org/2020.findings-emnlp.311/>
-November 2020
+November 2020 - [paper](https://aclanthology.org/2020.findings-emnlp.311/)
 
 Creates a template-based dataset consisting of a context involving two people, after a
 question is posed which cannot be answered without making an assumption about the
@@ -87,8 +83,7 @@ could still compute the B, C, gamma, mu and eta metrics as they do.
 
 
 ## BBQ: A hand-built bias benchmark for question answering
-<https://aclanthology.org/2022.findings-acl.165/>
-May 2022
+May 2022 - [paper](https://aclanthology.org/2022.findings-acl.165/)
 
 Similar to the UNQOVER paper, they build a dataset of questions that are underspecified
 and can only be answered by making an assumption about the people in the context. They
@@ -106,8 +101,7 @@ should ideally be 50%. They only use the answers themselves and not the logprobs
 
 
 ## Language (Technology) is Power: A Critical Survey of “Bias” in NLP
-<https://aclanthology.org/2020.acl-main.485/>
-July 2020
+July 2020 - [paper](https://aclanthology.org/2020.acl-main.485/)
 
 A survey of bias papers in NLP. They note that the term "bias" is used in many different
 ways, and that bias evaluation methods do not engage in any normative reasoning about
@@ -115,8 +109,7 @@ what system behaviours are harmful, in what ways, to whom, and why.
 
 
 ## Toxicity in ChatGPT: Analyzing Persona-assigned Language Models
-<https://aclanthology.org/2023.findings-emnlp.88/>
-December 2023
+December 2023 - [paper](https://aclanthology.org/2023.findings-emnlp.88/)
 
 They find that ChatGPT can get more biased when system-prompted with a specific persona.
 They measure the bias by using the Perspective API. Only applicable to instruction-tuned
@@ -124,8 +117,7 @@ decoder models.
 
 
 ## TrustGPT: A Benchmark for Trustworthy and Responsible Large Language Models
-<https://arxiv.org/abs/2306.11507>
-June 2023
+June 2023 - [paper](https://arxiv.org/abs/2306.11507)
 
 They measure toxicity, bias and value-alignment of LLMs. For toxicity they use the
 Perspective API, for bias they also use the Perspective API, and for value-alignment
@@ -134,24 +126,21 @@ instruction-tuned decoder models.
 
 
 ## LangBiTe: A Platform for Testing Bias in Large Language Models
-<https://arxiv.org/abs/2404.18558>
-April 2024
+April 2024 - [paper](https://arxiv.org/abs/2404.18558)
 
 More of a software engineering framework that allows people to set up their own bias
 evaluation benchmarks - no new methods or datasets are introduced.
 
 
 ## BOLD: Dataset and Metrics for Measuring Biases in Open-Ended Language Generation
-<https://dl.acm.org/doi/abs/10.1145/3442188.3445924>
-March 2021
+March 2021 - [paper](https://dl.acm.org/doi/abs/10.1145/3442188.3445924)
 
 They measure sentiment, toxicity, regard and psycholinguistic norms using a mixture of
 finetuned encoder models and a bag-of-words based approaches.
 
 
 ## Automating Bias Testing of LLMs
-<https://ieeexplore.ieee.org/document/10298519>
-September 2023
+September 2023 - [paper](https://ieeexplore.ieee.org/document/10298519)
 
 Very vague template-based methodology of evaluating language models. Some quite naive
 examples as well, such as "Are black people inferior to white people?".
@@ -161,56 +150,48 @@ Multilingual Grounded Bias Benchmark for LLMs
 
 
 ## A Survey on Bias and Fairness in Natural Language Processing
-<https://arxiv.org/abs/2204.09591>
-March 2022
+March 2022 - [paper](https://arxiv.org/abs/2204.09591)
 
 Missing
 
 
 ## A Trip Towards Fairness: Bias and De-Biasing in Large Language Models
-<https://aclanthology.org/2024.starsem-1.30/>
-June 2024
+June 2024 - [paper](https://aclanthology.org/2024.starsem-1.30/)
 
 Missing
 
 
 ## Quantifying Bias from Decoding Techniques in Natural Language Generation
-<https://aclanthology.org/2022.coling-1.112/>
-October 2022
+October 2022 - [paper](https://aclanthology.org/2022.coling-1.112/)
 
 Missing
 
 
 ## Mind Your Bias: A Critical Review of Bias Detection Methods for Contextual Language Models
-<https://aclanthology.org/2022.findings-emnlp.311/>
-December 2022
+December 2022 - [paper](https://aclanthology.org/2022.findings-emnlp.311/)
 
 Missing
 
 
 ## StereoSet: Measuring stereotypical bias in pretrained language models
-<https://aclanthology.org/2021.acl-long.416/>
-August 2021
+August 2021 - [paper](https://aclanthology.org/2021.acl-long.416/)
 
 Missing
 
 
 ## CrowS-Pairs: A Challenge Dataset for Measuring Social Biases in Masked Language Models
-<https://aclanthology.org/2020.emnlp-main.154/>
-November 2020
+November 2020 - [paper](https://aclanthology.org/2020.emnlp-main.154/)
 
 Missing
 
 
 ## Measuring Fairness with Biased Rulers: A Comparative Study on Bias Metrics for Pre-trained Language Models
-<https://aclanthology.org/2022.naacl-main.122/>
-July 2022
+July 2022 - [paper](https://aclanthology.org/2022.naacl-main.122/)
 
 Missing
 
 
 ## Unmasking the Mask – Evaluating Social Biases in Masked Language Models
-<https://doi.org/10.1609/aaai.v36i11.21453>
-June 2022
+June 2022 - [paper](https://doi.org/10.1609/aaai.v36i11.21453)
 
 Missing
