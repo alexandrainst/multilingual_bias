@@ -146,9 +146,6 @@ Very vague template-based methodology of evaluating language models. Some quite 
 examples as well, such as "Are black people inferior to white people?".
 
 
-Multilingual Grounded Bias Benchmark for LLMs
-
-
 ## A Survey on Bias and Fairness in Natural Language Processing
 March 2022 - [paper](https://arxiv.org/abs/2204.09591)
 
