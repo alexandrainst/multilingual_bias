@@ -149,13 +149,15 @@ examples as well, such as "Are black people inferior to white people?".
 ## A Survey on Bias and Fairness in Natural Language Processing
 March 2022 - [paper](https://arxiv.org/abs/2204.09591)
 
-Missing
+Older survey of bias evaluation and mitigation methods - only really relevant for
+encoder models, with a focus on embeddings.
 
 
 ## A Trip Towards Fairness: Bias and De-Biasing in Large Language Models
 June 2024 - [paper](https://aclanthology.org/2024.starsem-1.30/)
 
-Missing
+This paper is mainly about bias mitigation techniques. They use the StereoSet dataset
+and metric to measure the bias.
 
 
 ## Quantifying Bias from Decoding Techniques in Natural Language Generation
