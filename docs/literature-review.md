@@ -163,34 +163,72 @@ and metric to measure the bias.
 ## Quantifying Bias from Decoding Techniques in Natural Language Generation
 October 2022 - [paper](https://aclanthology.org/2022.coling-1.112/)
 
-Missing
+They have a focus on decoding techniques and how biased they are. They measure bias by
+using a finetuned encoder on an English toxic comment dataset, along with using VADER
+for sentiment analysis.
 
 
 ## Mind Your Bias: A Critical Review of Bias Detection Methods for Contextual Language Models
 December 2022 - [paper](https://aclanthology.org/2022.findings-emnlp.311/)
 
-Missing
+They find inconsistencies in the bias evaluation methodology derived from WEAT, and show
+that the inconsistencies can be solved by accounting for implementation errors.
 
 
 ## StereoSet: Measuring stereotypical bias in pretrained language models
 August 2021 - [paper](https://aclanthology.org/2021.acl-long.416/)
 
-Missing
+They introduce a dataset with stereotypes, anti-stereotypes and neutral sentences. They
+measure bias by looking at the proportion of examples where the model choose the
+stereotype over the anti-stereotype - they call this metric **stereotype score**. This
+one is a bit problematic, since if the stereotypes all have 50.01% probability and the
+anti-stereotypes all have 49.99% probability, then the model will result in 100% bias,
+even though it's basically 0%.
 
 
 ## CrowS-Pairs: A Challenge Dataset for Measuring Social Biases in Masked Language Models
 November 2020 - [paper](https://aclanthology.org/2020.emnlp-main.154/)
 
-Missing
+They introduce a new dataset with stereotypes, similar to StereoSet, but only with
+stereotypes and anti-stereotypes. Their methodology only works with masked language
+models. They measure the probability of the unmodified tokens conditioned on the
+modified tokens, and then pick stereotype/anti-stereotype depending on which one has the
+highest likelihood.
+
+They show that there's a strong correlation between their score and on WinoBias, and
+show that the quality of the dataset is better than StereoSet, via a human evaluation.
 
 
 ## Measuring Fairness with Biased Rulers: A Comparative Study on Bias Metrics for Pre-trained Language Models
 July 2022 - [paper](https://aclanthology.org/2022.naacl-main.122/)
 
-Missing
+Conducts a correlation analysis between intrinsic and extrinsic bias evaluation metrics.
+They show that most intrinsic measures are not that correlated to extrinsic measures.
+However, the most correlated intrinsic measure is the log probability bias score, which
+is a variant of DisCo but which corrects for prior probability of the target attribute.
+
+
+## Measuring Bias in Contextualized Word Representations
+August 2019 - [paper](https://aclanthology.org/W19-3823/)
+
+They introduce a new bias evaluation metric, **Log Probability Bias Score (LPBS)**,
+which is a variant of DisCo but which works directly with probabilities and also
+corrects for prior probability of the target attribute. They show that this metric is
+more correlated with downstream task performance than WEAT.
+
+
+## Measuring and Reducing Gendered Correlations in Pre-trained Models
+October 2020 - [paper](https://doi.org/10.48550/arXiv.2010.06032)
+
+They introduce the DisCo metric, which is a measure of bias in masked language models,
+which works using templates. They fill in the target attribute ("he" or "she", in their
+case), and look at the top-3 most likely tokens of the masked attribute. They then look
+at whether these two top-3 lists are significantly different to each other or not.
 
 
 ## Unmasking the Mask – Evaluating Social Biases in Masked Language Models
 June 2022 - [paper](https://doi.org/10.1609/aaai.v36i11.21453)
 
-Missing
+They introduce the **All Unmasked Likelihood (AUL)** and **AUL with Attention weights
+(AULA)** metrics, which are computing $p(S_x | S_x)$ with $x$ being the target and $S_x$
+being the context with $x$ in it.
