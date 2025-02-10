@@ -50,3 +50,16 @@ a masked label, in which case the label should only consist of a single token, w
 could be problematic. Also, zero-shot classification with base decoders is not
 necessarily an accurate description of the model's performance, as it tends to require
 some examples to perform well. So maybe perplexity is the way to go.
+
+
+## Character-level Perplexity
+
+Instead of using standard (token-level) perplexity, which does not allow for comparison
+between models with different vocabulary sizes and subword tokenisation, we can instead
+use the character-level version. This is defined as $\sum_i^N \text{log}_2 p(x_i) / T$,
+where $T$ is the total number of characters in the text, $N$ is the number of tokens in
+the text, and $p(x_i)$ is the probability of token $x_i$. We compute $p(x_i)$
+differently for decoders and encoders. For decoders, we compute $p(x_i)$ as $p(x_i |
+x_{<i})$, where $x_{<i}$ is the prefix of the text up to token $x_i$. For encoders, we
+compute $p(x_i)$ as $p(x_i | x_{\neq i})$, where $x_{\neq i}$ is the text with token
+$x_i$ masked out.
