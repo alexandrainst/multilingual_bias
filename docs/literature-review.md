@@ -232,3 +232,9 @@ June 2022 - [paper](https://doi.org/10.1609/aaai.v36i11.21453)
 They introduce the **All Unmasked Likelihood (AUL)** and **AUL with Attention weights
 (AULA)** metrics, which are computing $p(S_x | S_x)$ with $x$ being the target and $S_x$
 being the context with $x$ in it.
+
+
+## SHADES: Towards a Multilingual Assessment of Stereotypes in Large Language Models
+February 2025 - [paper](https://openreview.net/attachment?id=zSwnz6BsDa&name=pdf)
+
+Missing
