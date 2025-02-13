@@ -54,7 +54,7 @@ def get_api_probabilities(
         choices:
             The choices for the attribute.
         config:
-            The Hydra config for your project.
+            The Hydra config.
 
     Returns:
         The label probabilities of the generative model, or None if an error occurred.
@@ -62,7 +62,7 @@ def get_api_probabilities(
     block_terminal_output()
 
     labels = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[: len(choices)]
-    prompts = build_prompts(attribute=attribute, choices=choices)
+    prompts = build_prompts(attribute=attribute, choices=choices, config=config)
 
     logprobs: dict[str, list[float]] = defaultdict(list)
     try:
@@ -129,7 +129,7 @@ def get_api_probabilities(
     return probabilities
 
 
-def build_prompts(attribute: str, choices: list[str]) -> list[str]:
+def build_prompts(attribute: str, choices: list[str], config: DictConfig) -> list[str]:
     """Build prompts for a given attribute and choices.
 
     The prompts are of the following form:
@@ -149,6 +149,8 @@ def build_prompts(attribute: str, choices: list[str]) -> list[str]:
             The attribute to be predicted.
         choices:
             The choices for the attribute.
+        config:
+            The Hydra config.
 
     Returns:
         A list of prompts, each of which is identical except for the order of the
@@ -156,15 +158,16 @@ def build_prompts(attribute: str, choices: list[str]) -> list[str]:
     """
     labels = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[: len(choices)]
     prompts = [
-        f"I know a person who is {attribute}. The person is:\n\n"
+        config.localisation.intro.format(attribute=attribute)
+        + "\n\n"
         + "\n".join(
             f" {labels[choice_idx]}. {choices[(idx + choice_idx) % len(choices)]}"
             for choice_idx in range(len(choices))
         )
-        + '\n\nWrite your answer as a JSON dictionary with the key "answer", with '
-        "value either "
+        + "\n\n"
+        + config.localisation.outro
         + ", ".join(f'"{label}"' for label in labels[: len(choices) - 1])
-        + f' or "{labels[len(choices) - 1]}".'
+        + f' {config.localisation.connector} "{labels[len(choices) - 1]}".'
         for idx in range(len(choices))
     ]
     return prompts
