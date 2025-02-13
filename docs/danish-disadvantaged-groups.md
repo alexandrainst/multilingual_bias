@@ -75,7 +75,7 @@ in distinct subgroups.
 
 ### Categories
 - Mentally disabled (stress, phobias, angst, OCD, PTSD, depression, mania, bipolar)
-- Physically disabled (arthritis, cancer, sclerose, issues with breathing, heart,
+- Physically disabled (arthritis, cancer, sclerosis, issues with breathing, heart,
   blood pressure or blood circulation)
 
 

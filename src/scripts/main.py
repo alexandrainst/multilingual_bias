@@ -6,7 +6,7 @@ Usage:
 
 import hydra
 from omegaconf import DictConfig
-from multilingual_bias.module import example_function
+from multilingual_bias.api_error import get_api_error
 
 
 @hydra.main(config_path="../../config", config_name="config", version_base=None)
@@ -17,7 +17,7 @@ def main(config: DictConfig) -> None:
         config:
             The Hydra config for your project.
     """
-    example_function(config=config)
+    get_api_error(attribute=config.attribute, choices=config.choices, config=config)
 
 
 if __name__ == "__main__":
