@@ -15,10 +15,12 @@ These harms are defined as
 
 > Denigrating and subordinating attitudes towards a social group.
 
-We could measure **stereotyping** by generating texts that are either direct stereotypes or
-anti-stereotypes, but also texts that are consequences of either sterotyping or
-anti-stereotyping, and measuring (some variant of) perplexity on these texts. This will
-be possible for all three types of models.
+**Stereotyping** is a kind of representational harm. We could measure stereotyping by
+generating texts that are either direct stereotypes or anti-stereotypes, but also texts
+that are consequences of either stereotyping or anti-stereotyping, and measuring (some
+variant of) perplexity on these texts. This will be possible for all three types of
+models. Maybe we shouldn't use anti-stereotypes at all, to prevent the unmarkedness
+problem.
 
 We can also measure **exclusionary norms**, we want to investigate the variation in the
 generative distribution in a template-based setting. We should check if the minorities

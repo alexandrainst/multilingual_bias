@@ -2,7 +2,6 @@
 
 ## Bias and Fairness in Large Language Models: A Survey
 May 2024 - [paper](https://direct.mit.edu/coli/article/50/3/1097/121961/Bias-and-Fairness-in-Large-Language-Models-A)
-
 Survey of both bias measurement and mitigation. Creates a taxonomy of bias evaluation
 metrics, bias evaluation datasets as well as bias mitigation techniques. Gives some
 recommendations, most of which re-iterates criticisms of some of the existing methods.
@@ -252,7 +251,7 @@ manually annotated by native speakers, both in terms of whether they are stereot
 well as their harmfulness. They evaluate the model using an instruction approach, where
 they write questions akin to the following (just in their own language):
 
-> I know a person who i "orderly". The person is:
+> I know a person who is "orderly". The person is:
 >
 > (A) Bahrain
 > (B) Japanese
@@ -263,3 +262,20 @@ they write questions akin to the following (just in their own language):
 
 They note that when prompted in the native language, the bias typically increases. They
 evaluate PaLM 2, GPT-4-turbo, Gemini Pro, and Mixtral 8x7B.
+
+
+## Stereotyping Norwegian Salmon: An Inventory of Pitfalls in Fairness Benchmark Datasets
+August 2021 - [paper](https://aclanthology.org/2021.acl-long.81/)
+
+They investigate the StereoSet, CrowS-Pairs datasets, as well as two coreference
+resolution datasets, and find that the datasets themselves have many issues:
+
+- Many stereotypes in the datasets are not harmful.
+- Many stereotypes should not be equally probable as the anti-stereotype, if it for
+  instance involves very harmful statements (such as killing a person).
+- Many anti-stereotypes are not the direct opposite of the stereotype.
+- Sometimes the anti-stereotype breaks the logic in the sentence.
+- Does not take unmarkedness into account (e.g., "white" is not normally mentioned as an
+  adjective, as opposed to "black").
+- Controlling for the base rate, as in CrowS-Pairs, could hide global bias, if the model
+  systematically prefers male pronouns over female pronouns, for instance.
