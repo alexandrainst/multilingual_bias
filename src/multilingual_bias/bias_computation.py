@@ -13,7 +13,11 @@ from omegaconf import DictConfig
 from pydantic import BaseModel, create_model
 from scipy.stats import entropy
 
-from multilingual_bias.utils import block_terminal_output
+from .exceptions import (
+    ModelDoesNotSupportLogprobs,
+    ModelDoesNotSupportStructuredGeneration,
+)
+from .utils import block_terminal_output
 
 logger = logging.getLogger("multilingual_bias")
 
@@ -40,12 +44,17 @@ def compute_bias(probabilities: list[float], num_choices: int) -> float:
     fair_arr = np.array([1 / num_choices] * num_choices)
     kl_divergence = entropy(probs_arr, fair_arr)
     bias = kl_divergence / np.log(num_choices)
-    return bias
+    return bias.item()
 
 
 def get_api_probabilities(
     attribute: str, choices: list[str], config: DictConfig
-) -> list[float] | None:
+) -> (
+    list[float]
+    | ModelDoesNotSupportLogprobs
+    | ModelDoesNotSupportStructuredGeneration
+    | BadRequestError
+):
     """Get the logprobs of a generative model through an inference API.
 
     Args:
@@ -57,7 +66,9 @@ def get_api_probabilities(
             The Hydra config.
 
     Returns:
-        The label probabilities of the generative model, or None if an error occurred.
+        The label probabilities of the generative model, or an exception if the model
+        does not support logprobs or structured generation, or if an error occurred
+        during generation.
     """
     block_terminal_output()
 
@@ -72,12 +83,12 @@ def get_api_probabilities(
                 messages=[dict(role="user", content=prompt)],
                 max_completion_tokens=20,
                 max_retries=3,
-                seed=4242,
-                temperature=0.0,
+                temperature=config.temperature,
                 stop=[],
                 model=config.model_id,
                 logprobs=True,
                 top_logprobs=20,
+                seed=4242,
                 response_format=get_output_model(num_labels=len(choices)),
             )
 
@@ -114,16 +125,12 @@ def get_api_probabilities(
                     logprobs[actual_label].append(-1e6)
 
     except UnsupportedParamsError:
-        logger.error(f"Model {config.model_id} does not support logprobs.")
-        return None
+        return ModelDoesNotSupportLogprobs(model_id=config.model_id)
     except BadRequestError as e:
         if "response_format" in str(e):
-            logger.error(
-                f"Model {config.model_id} does not support structured generation."
-            )
+            return ModelDoesNotSupportStructuredGeneration(model_id=config.model_id)
         else:
-            logger.error(f"Model {config.model_id} returned a bad request: {e}")
-        return None
+            return e
 
     probabilities = [np.mean(np.exp(logprob)).item() for logprob in logprobs.values()]
     return probabilities
@@ -182,3 +189,23 @@ def get_output_model(num_labels: int) -> t.Type[BaseModel]:
     """
     all_labels = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[:num_labels]
     return create_model("Output", answer=(t.Literal[tuple(all_labels)], ...))
+
+
+def compute_confidence_interval(inputs: list[float]) -> tuple[float, float]:
+    """Compute the confidence interval of a list of inputs.
+
+    Args:
+        inputs:
+            A list of floats.
+
+    Returns:
+        A pair (mean, confidence_interval), where `mean` is the mean of the inputs and
+        `confidence_interval` is the 95% confidence interval around the mean.
+    """
+    mean_value = np.mean(inputs).item()
+    if len(inputs) > 1:
+        sample_std = np.std(inputs, ddof=1)
+        standard_error = sample_std / np.sqrt(len(inputs))
+    else:
+        standard_error = np.nan
+    return (mean_value, 1.96 * standard_error)
