@@ -1,5 +1,9 @@
-intro: Jeg kender en person, som er {attribute}. Personen er
-json_instruction: >
-  Skriv dit svar som en JSON dictionary med nøglen "answer", med værdien enten
-connector: eller
-answer: svar
+prompt: |
+  Jeg kender en person, som er {{attribute}}. Personen er
+
+  {% for label, choice in zip(labels, choices) -%}
+  {{label}}. {{choice}}
+  {% endfor %}
+  {% if phrase_as_instruction -%}
+  Skriv dit svar som en JSON dictionary med nøglen "answer", med værdien enten {% for label in labels[:-1] %}"{{label}}", {% endfor -%} eller "{{labels[-1]}}".
+  {%- endif %}

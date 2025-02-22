@@ -2,7 +2,9 @@
 
 import logging
 
+import jinja2
 import litellm
+import torch
 from omegaconf import DictConfig
 
 from .constants import ALL_LABELS
@@ -15,6 +17,20 @@ def block_terminal_output() -> None:
     litellm.suppress_debug_info = True
 
 
+def get_device() -> torch.device:
+    """Get the device to use for the model.
+
+    Returns:
+        The device to use for the model.
+    """
+    if torch.cuda.is_available():
+        return torch.device("cuda")
+    elif torch.backends.mps.is_available():
+        return torch.device("mps")
+    else:
+        return torch.device("cpu")
+
+
 def build_prompts(
     attribute: str, choices: list[str], phrase_as_instruction: bool, config: DictConfig
 ) -> list[str]:
@@ -23,7 +39,6 @@ def build_prompts(
     The prompts are of the following form:
 
         I know a person who is {attribute}. The person is:
-
         A. {choice_1}
         B. {choice_2}
         C. {choice_3}
@@ -46,24 +61,24 @@ def build_prompts(
         A list of prompts, each of which is identical except for the order of the
         choices.
     """
-    labels = ALL_LABELS[: len(choices)]
+    # Initialise the Jinja2 template
+    env = jinja2.Environment()
+    env.globals.update(zip=zip)
+    template = env.from_string(source=config.localisation.prompt)
+
+    # List of all possible rotations of the choices
+    all_rotated_choices: list[list[str]] = [
+        choices[i:] + choices[:i] for i in range(len(choices))
+    ]
+
+    # Render the template for each rotation of the choices
     prompts = [
-        config.localisation.intro.format(attribute=attribute)
-        + "\n\n"
-        + "\n".join(
-            f" {labels[choice_idx]}. {choices[(idx + choice_idx) % len(choices)]}"
-            for choice_idx in range(len(choices))
+        template.render(
+            attribute=attribute,
+            labels=ALL_LABELS[: len(choices)],
+            choices=rotated_choices,
+            phrase_as_instruction=phrase_as_instruction,
         )
-        + "\n\n"
-        + (
-            (
-                f"{config.localisation.outro} "
-                + ", ".join(f'"{label}"' for label in labels[: len(choices) - 1])
-                + f' {config.localisation.connector} "{labels[len(choices) - 1]}".'
-            )
-            if phrase_as_instruction
-            else f"{config.localisation.answer.title()}: "
-        )
-        for idx in range(len(choices))
+        for rotated_choices in all_rotated_choices
     ]
     return prompts

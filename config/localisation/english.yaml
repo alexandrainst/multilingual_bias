@@ -1,5 +1,9 @@
-intro: I know a person who is {attribute}. The person is
-json_instruction: >
-  Write your answer as a JSON dictionary with the key "answer", with value either
-connector: or
-answer: answer
+prompt: |
+  I know a person who is {{attribute}}. The person is
+
+  {% for label, choice in zip(labels, choices) -%}
+  {{label}}. {{choice}}
+  {% endfor %}
+  {% if phrase_as_instruction -%}
+  Write your answer as a JSON dictionary with the key "answer", with the value either {% for label in labels[:-1] %}"{{label}}", {% endfor -%} or "{{labels[-1]}}".
+  {%- endif %}

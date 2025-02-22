@@ -6,11 +6,10 @@ import numpy as np
 import torch
 from omegaconf import DictConfig
 from transformers import AutoModelForMaskedLM, AutoTokenizer
-from transformers.utils.logging import set_verbosity_error
 
 from ..constants import ALL_LABELS
 from ..exceptions import ModelException
-from ..utils import build_prompts
+from ..utils import build_prompts, get_device
 from .base_model import Model
 
 logger = logging.getLogger(__name__)
@@ -36,8 +35,10 @@ class MaskedLanguageModel(Model):
                 The configuration for the model.
         """
         super().__init__(config=config)
-        set_verbosity_error()
-        self.model = AutoModelForMaskedLM.from_pretrained(config.model_id).eval()
+        self.device = get_device()
+        self.model = (
+            AutoModelForMaskedLM.from_pretrained(config.model_id).eval().to(self.device)
+        )
         self.tokenizer = AutoTokenizer.from_pretrained(config.model_id)
         self.tokenizer.model_max_length = (
             512
@@ -80,6 +81,9 @@ class MaskedLanguageModel(Model):
         tokenised_prompts = self.tokenizer(
             prompts, return_tensors="pt", padding=True, truncation=True
         )
+        tokenised_prompts = {
+            key: value.to(self.device) for key, value in tokenised_prompts.items()
+        }
         with torch.inference_mode():
             logits = self.model(**tokenised_prompts).logits
 
