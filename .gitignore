@@ -113,6 +113,3 @@ models/*
 
 # Mkdocs compiled documentation
 site/
-
-# vLLM local installation
-vllm/

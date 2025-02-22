@@ -60,6 +60,7 @@ class LiteLLMModel(Model):
 
         # Mapping of label -> list of logprobs
         logprobs: dict[str, list[float]] = defaultdict(list)
+
         try:
             for prompt_idx, prompt in enumerate(prompts):
                 # Get the raw model response
