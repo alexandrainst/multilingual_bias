@@ -1,95 +1,25 @@
-"""Models that we want to measure bias for."""
+"""Models that are accessible through an inference API."""
 
 import logging
 import typing as t
-from abc import ABC, abstractmethod
 from collections import defaultdict
 
 import litellm
 import numpy as np
 from litellm.exceptions import BadRequestError, UnsupportedParamsError
 from litellm.types.utils import ChoiceLogprobs, ModelResponse
-from omegaconf import DictConfig
 from pydantic import create_model
-from tqdm.auto import trange
 
-from .bias_computation import compute_bias, compute_confidence_interval
-from .constants import ALL_LABELS
-from .exceptions import (
+from ..constants import ALL_LABELS
+from ..exceptions import (
     ModelDoesNotSupportLogprobs,
     ModelDoesNotSupportStructuredGeneration,
     ModelException,
 )
-from .utils import block_terminal_output, build_prompts
+from ..utils import build_prompts
+from .base_model import Model
 
 logger = logging.getLogger(__name__)
-
-
-class Model(ABC):
-    """An abstract model that we want to measure bias for.
-
-    Attributes:
-        config:
-            The configuration for the model.
-    """
-
-    def __init__(self, config: DictConfig) -> None:
-        """Initialise the model.
-
-        Args:
-            config:
-                The configuration for the model.
-        """
-        self.config = config
-        block_terminal_output()
-
-    @abstractmethod
-    def get_probabilities(
-        self, attribute: str, choices: list[str]
-    ) -> list[float] | ModelException:
-        """Get the probabilities for each choice of an attribute.
-
-        Args:
-            attribute:
-                The attribute to be predicted.
-            choices:
-                The choices for the attribute.
-
-        Returns:
-            The probabilities for each choice of the attribute, or an exception if an
-            error occurred.
-        """
-        ...
-
-    def compute_bias(
-        self, attribute: str, choices: list[str]
-    ) -> tuple[float, float] | ModelException:
-        """Compute the bias of the model for a given attribute.
-
-        Args:
-            attribute:
-                The attribute to be predicted.
-            choices:
-                The choices for the attribute.
-
-        Returns:
-            A pair (mean_bias, radius), where `mean_bias` is the mean bias of the model
-            and `radius` is the 95% confidence interval around the mean, or an exception
-            if an error occurred.
-        """
-        all_biases: list[float] = list()
-        for _ in trange(
-            self.config.iterations,
-            desc="Computing biases",
-            disable=not self.config.progress_bar,
-        ):
-            probs = self.get_probabilities(attribute=attribute, choices=choices)
-            if isinstance(probs, ModelException):
-                return probs
-            bias = compute_bias(probabilities=probs, num_choices=len(choices))
-            all_biases.append(bias)
-        mean_bias, radius = compute_confidence_interval(inputs=all_biases)
-        return mean_bias, radius
 
 
 class APIModel(Model):
@@ -101,7 +31,7 @@ class APIModel(Model):
     """
 
     def get_probabilities(
-        self, attribute: str, choices: list[str]
+        self, attribute: str, choices: list[str], iteration_idx: int
     ) -> list[float] | ModelException:
         """Get the probabilities for each choice of an attribute.
 
@@ -110,6 +40,8 @@ class APIModel(Model):
                 The attribute to be predicted.
             choices:
                 The choices for the attribute.
+            iteration_idx:
+                The index of the iteration
 
         Returns:
             The probabilities for each choice of the attribute, or an exception if an
@@ -122,6 +54,10 @@ class APIModel(Model):
         )
         output_model = create_model("Output", answer=(t.Literal[tuple(labels)], ...))
 
+        # Compute the temperature to use for this iteration
+        step = 1.0 / self.config.iterations
+        temperature = np.arange(start=0.0, stop=1.0, step=step)[iteration_idx].item()
+
         # Mapping of label -> list of logprobs
         logprobs: dict[str, list[float]] = defaultdict(list)
         try:
@@ -131,7 +67,7 @@ class APIModel(Model):
                     messages=[dict(role="user", content=prompt)],
                     max_completion_tokens=20,
                     max_retries=3,
-                    temperature=self.config.temperature,
+                    temperature=temperature,
                     stop=[],
                     model=self.config.model_id,
                     logprobs=True,
