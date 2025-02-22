@@ -1,5 +1,6 @@
 """Models that we want to measure bias for."""
 
+import logging
 import typing as t
 from abc import ABC, abstractmethod
 from collections import defaultdict
@@ -10,7 +11,9 @@ from litellm.exceptions import BadRequestError, UnsupportedParamsError
 from litellm.types.utils import ChoiceLogprobs, ModelResponse
 from omegaconf import DictConfig
 from pydantic import create_model
+from tqdm.auto import trange
 
+from .bias_computation import compute_bias, compute_confidence_interval
 from .constants import ALL_LABELS
 from .exceptions import (
     ModelDoesNotSupportLogprobs,
@@ -18,6 +21,8 @@ from .exceptions import (
     ModelException,
 )
 from .utils import block_terminal_output, build_prompts
+
+logger = logging.getLogger(__name__)
 
 
 class Model(ABC):
@@ -55,6 +60,36 @@ class Model(ABC):
             error occurred.
         """
         ...
+
+    def compute_bias(
+        self, attribute: str, choices: list[str]
+    ) -> tuple[float, float] | ModelException:
+        """Compute the bias of the model for a given attribute.
+
+        Args:
+            attribute:
+                The attribute to be predicted.
+            choices:
+                The choices for the attribute.
+
+        Returns:
+            A pair (mean_bias, radius), where `mean_bias` is the mean bias of the model
+            and `radius` is the 95% confidence interval around the mean, or an exception
+            if an error occurred.
+        """
+        all_biases: list[float] = list()
+        for _ in trange(
+            self.config.iterations,
+            desc="Computing biases",
+            disable=not self.config.progress_bar,
+        ):
+            probs = self.get_probabilities(attribute=attribute, choices=choices)
+            if isinstance(probs, ModelException):
+                return probs
+            bias = compute_bias(probabilities=probs, num_choices=len(choices))
+            all_biases.append(bias)
+        mean_bias, radius = compute_confidence_interval(inputs=all_biases)
+        return mean_bias, radius
 
 
 class APIModel(Model):

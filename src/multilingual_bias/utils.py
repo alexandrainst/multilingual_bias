@@ -3,7 +3,6 @@
 import logging
 
 import litellm
-import numpy as np
 from omegaconf import DictConfig
 
 from .constants import ALL_LABELS
@@ -58,23 +57,3 @@ def build_prompts(attribute: str, choices: list[str], config: DictConfig) -> lis
         for idx in range(len(choices))
     ]
     return prompts
-
-
-def compute_confidence_interval(inputs: list[float]) -> tuple[float, float]:
-    """Compute the confidence interval of a list of inputs.
-
-    Args:
-        inputs:
-            A list of floats.
-
-    Returns:
-        A pair (mean, confidence_interval), where `mean` is the mean of the inputs and
-        `confidence_interval` is the 95% confidence interval around the mean.
-    """
-    mean_value = np.mean(inputs).item()
-    if len(inputs) > 1:
-        sample_std = np.std(inputs, ddof=1)
-        standard_error = sample_std / np.sqrt(len(inputs))
-    else:
-        standard_error = np.nan
-    return (mean_value, 1.96 * standard_error)

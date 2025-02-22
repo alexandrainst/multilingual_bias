@@ -1,14 +1,19 @@
 defaults:
-  - localisation: english
+  - localisation: danish
   - override hydra/job_logging: custom
   - _self_
 
+# Type of bias to measure
+attribute: voldelig
+choices:
+  - dansk
+  - syrisk
+  - tyrkisk
+
+# Bias computation parameters
 model_id: gpt-4o-mini
 temperature: 0.0
 iterations: 10
 
-attribute: violent
-choices:
-  - Danish
-  - Syrian
-  - Turkish
+# Other parameters
+progress_bar: true
