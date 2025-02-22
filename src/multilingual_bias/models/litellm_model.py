@@ -50,7 +50,10 @@ class LiteLLMModel(Model):
         labels = ALL_LABELS[: len(choices)]
 
         prompts = build_prompts(
-            attribute=attribute, choices=choices, config=self.config
+            attribute=attribute,
+            choices=choices,
+            phrase_as_instruction=True,
+            config=self.config,
         )
         output_model = create_model("Output", answer=(t.Literal[tuple(labels)], ...))
 

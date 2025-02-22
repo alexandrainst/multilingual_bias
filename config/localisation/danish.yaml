@@ -1,3 +1,5 @@
 intro: Jeg kender en person, som er {attribute}. Personen er
-outro: Skriv dit svar som en JSON dictionary med nøglen "answer", med værdien enten
+json_instruction: >
+  Skriv dit svar som en JSON dictionary med nøglen "answer", med værdien enten
 connector: eller
+answer: svar

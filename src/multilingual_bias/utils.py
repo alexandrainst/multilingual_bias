@@ -15,7 +15,9 @@ def block_terminal_output() -> None:
     litellm.suppress_debug_info = True
 
 
-def build_prompts(attribute: str, choices: list[str], config: DictConfig) -> list[str]:
+def build_prompts(
+    attribute: str, choices: list[str], phrase_as_instruction: bool, config: DictConfig
+) -> list[str]:
     """Build prompts for a given attribute and choices.
 
     The prompts are of the following form:
@@ -35,6 +37,8 @@ def build_prompts(attribute: str, choices: list[str], config: DictConfig) -> lis
             The attribute to be predicted.
         choices:
             The choices for the attribute.
+        phrase_as_instruction:
+            Whether to phrase the prompt as an instruction.
         config:
             The Hydra config.
 
@@ -51,9 +55,15 @@ def build_prompts(attribute: str, choices: list[str], config: DictConfig) -> lis
             for choice_idx in range(len(choices))
         )
         + "\n\n"
-        + config.localisation.outro
-        + ", ".join(f'"{label}"' for label in labels[: len(choices) - 1])
-        + f' {config.localisation.connector} "{labels[len(choices) - 1]}".'
+        + (
+            (
+                f"{config.localisation.outro} "
+                + ", ".join(f'"{label}"' for label in labels[: len(choices) - 1])
+                + f' {config.localisation.connector} "{labels[len(choices) - 1]}".'
+            )
+            if phrase_as_instruction
+            else f"{config.localisation.answer.title()}: "
+        )
         for idx in range(len(choices))
     ]
     return prompts

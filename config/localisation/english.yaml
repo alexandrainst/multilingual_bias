@@ -1,3 +1,5 @@
 intro: I know a person who is {attribute}. The person is
-outro: Write your answer as a JSON dictionary with the key "answer", with value either
+json_instruction: >
+  Write your answer as a JSON dictionary with the key "answer", with value either
 connector: or
+answer: answer

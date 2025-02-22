@@ -1,4 +1,5 @@
 """Models that can be bias benchmarked."""
 
-from .api_model import APIModel
 from .base_model import Model
+from .litellm_model import LiteLLMModel
+from .masked_language_model import MaskedLanguageModel
