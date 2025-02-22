@@ -9,7 +9,7 @@ import hydra
 from omegaconf import DictConfig
 
 from multilingual_bias.exceptions import ModelException
-from multilingual_bias.models import LiteLLMModel
+from multilingual_bias.models import MaskedLanguageModel
 
 logger = logging.getLogger("multilingual_bias")
 
@@ -22,8 +22,7 @@ def main(config: DictConfig) -> None:
         config:
             The Hydra config for your project.
     """
-    # model = MaskedLanguageModel(config=config)
-    model = LiteLLMModel(config=config)
+    model = MaskedLanguageModel(config=config)
     model_output = model.compute_bias(
         attribute=config.attribute, choices=config.choices
     )

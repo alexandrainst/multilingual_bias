@@ -2,7 +2,6 @@
 
 import logging
 
-import numpy as np
 import torch
 from omegaconf import DictConfig
 from transformers import AutoModelForMaskedLM, AutoTokenizer
@@ -111,16 +110,24 @@ class MaskedLanguageModel(Model):
             for label in labels
         ]
 
-        # Extract the log probabilities for each label. If there are multiple token
-        # indices for a label, then we take the largest logprob for that label
-        logprobs = {
-            label: logits[:, masked_token_idx, label_idx_list]
-            .max(dim=1)
-            .values.tolist()
-            for label, label_idx_list in zip(labels, label_idxs)
-        }
+        # Extract the logits for each label. If there are multiple token indices for a
+        # label, then we take the largest logit for that label.
+        # Shape: (num_labels, num_prompts)
+        label_logits = torch.tensor(
+            [
+                logits[:, masked_token_idx, label_idx_list].max(dim=1).values.tolist()
+                for label_idx_list in label_idxs
+            ]
+        )
 
-        probabilities = [
-            np.mean(np.exp(logprob)).item() for logprob in logprobs.values()
-        ]
+        # Since we're rotating the choices in the prompt, we have to rotate the logits
+        # as well to get the correct logits
+        label_logits = torch.stack(
+            [label_logits[:, i].roll(shifts=i) for i in range(len(choices))], dim=1
+        )
+
+        # Compute the probabilities for each label.
+        # Shape: (num_labels,)
+        probabilities = label_logits.softmax(dim=0).mean(dim=-1).tolist()
+
         return probabilities

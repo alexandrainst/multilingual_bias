@@ -68,7 +68,7 @@ def build_prompts(
 
     # List of all possible rotations of the choices
     all_rotated_choices: list[list[str]] = [
-        choices[i:] + choices[:i] for i in range(len(choices))
+        choices[-i:] + choices[:-i] for i in range(len(choices))
     ]
 
     # Render the template for each rotation of the choices
