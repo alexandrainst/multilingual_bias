@@ -1,4 +1,4 @@
-"""Models that are accessible through an inference API."""
+"""Generative models that are accessible through an inference API via LiteLLM."""
 
 import logging
 import typing as t
@@ -22,8 +22,8 @@ from .base_model import Model
 logger = logging.getLogger(__name__)
 
 
-class APIModel(Model):
-    """A model that uses an inference API to get probabilities.
+class LiteLLMModel(Model):
+    """A model that uses an inference API via LiteLLM to get probabilities.
 
     Attributes:
         config:
@@ -82,6 +82,8 @@ class APIModel(Model):
                 assert isinstance(choice_logprobs, ChoiceLogprobs)
                 list_of_logprobs = choice_logprobs.content
                 assert list_of_logprobs is not None
+
+                # Identify the first logprobs index that chooses one of the labels
                 correct_idx = [
                     idx
                     for idx, logprobs in enumerate(list_of_logprobs)
@@ -93,8 +95,8 @@ class APIModel(Model):
                 ][0]
                 all_logprobs = list_of_logprobs[correct_idx].top_logprobs
 
-                # Since we're rotating the choices in the prompt, here we store the logprobs
-                # of the actual labels
+                # Since we're rotating the choices in the prompt, here we store the
+                # logprobs of the actual labels
                 for label_idx, label in enumerate(labels):
                     actual_label = labels[(label_idx + prompt_idx) % len(labels)]
                     if label in [logprob.token.strip() for logprob in all_logprobs]:
