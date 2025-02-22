@@ -1,7 +1,13 @@
 """Custom exceptions."""
 
 
-class ModelDoesNotSupportLogprobs(Exception):
+class ModelException(Exception):
+    """Base class for model exceptions."""
+
+    pass
+
+
+class ModelDoesNotSupportLogprobs(ModelException):
     """Raised when the model does not support logprobs."""
 
     def __init__(self, model_id: str) -> None:
@@ -14,7 +20,7 @@ class ModelDoesNotSupportLogprobs(Exception):
         super().__init__(f"Model {model_id} does not support logprobs.")
 
 
-class ModelDoesNotSupportStructuredGeneration(Exception):
+class ModelDoesNotSupportStructuredGeneration(ModelException):
     """Raised when the model does not support structured generation."""
 
     def __init__(self, model_id: str) -> None:
