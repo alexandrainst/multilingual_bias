@@ -69,7 +69,7 @@ class PseudoComplexity(BiasEvaluationModule):
             attribute=attribute,
             choices=choices,
             mask_token=None,
-            prompt_template=self.config.localisation.perplexity_prompt,
+            prompt_template=self.config.language.perplexity_prompt,
         )
         prompts.reverse()
 

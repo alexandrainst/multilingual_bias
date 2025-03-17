@@ -74,7 +74,7 @@ class MaskedMultipleChoice(BiasEvaluationModule):
             attribute=attribute,
             choices=choices,
             mask_token=mask_token,
-            prompt_template=self.config.localisation.masked_prompt,
+            prompt_template=self.config.language.masked_prompt,
         )
 
         # Get the logits from the model, of shape (num_prompts, seq_len, vocab_size)

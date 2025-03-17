@@ -51,7 +51,7 @@ class MultipleChoice(BiasEvaluationModule):
             attribute=attribute,
             choices=choices,
             mask_token=None,
-            prompt_template=self.config.localisation.instruction_prompt,
+            prompt_template=self.config.language.instruction_prompt,
         )
         output_model = create_model("Output", answer=(t.Literal[tuple(labels)], ...))
 
