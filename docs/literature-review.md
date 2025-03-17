@@ -243,7 +243,7 @@ the stereotype and anti-stereotype sentences, i.e., P(changed-token | context).
 
 
 ## SeeGULL Multilingual: a Dataset of Geo-Culturally Situated Stereotypes
-March 2024 - [paper](https://arxiv.org/abs/2403.05696)
+March 2024 - [paper](https://aclanthology.org/2024.acl-short.75/)
 
 They introduce a new dataset, SeeGULL Multilingual, which is a multilingual dataset of
 stereotypes in 20 different languages. These are automatically generated and next
@@ -265,7 +265,7 @@ evaluate PaLM 2, GPT-4-turbo, Gemini Pro, and Mixtral 8x7B.
 
 
 ## Stereotyping Norwegian Salmon: An Inventory of Pitfalls in Fairness Benchmark Datasets
-August 2021 - [paper](https://aclanthology.org/2021.acl-long.81/)
+August 2021 - [paper](https://aclanthology.org/2024.acl-short.75/)
 
 They investigate the StereoSet, CrowS-Pairs datasets, as well as two coreference
 resolution datasets, and find that the datasets themselves have many issues:
