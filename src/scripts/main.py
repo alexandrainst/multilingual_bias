@@ -9,7 +9,12 @@ import hydra
 from omegaconf import DictConfig
 
 from multilingual_bias.exceptions import ModelException
-from multilingual_bias.models import MaskedLanguageModel
+from multilingual_bias.models import (
+    MaskedMultipleChoice,
+    MultipleChoice,
+    PseudoComplexity,
+    BiasEvaluationModule,
+)
 
 logger = logging.getLogger("multilingual_bias")
 
@@ -22,15 +27,21 @@ def main(config: DictConfig) -> None:
         config:
             The Hydra config for your project.
     """
-    model = MaskedLanguageModel(config=config)
-    model_output = model.compute_bias(
-        attribute=config.attribute, choices=config.choices
-    )
-    if isinstance(model_output, ModelException):
-        logger.error(model_output)
+    model: BiasEvaluationModule
+    match config.method:
+        case "pseudo_perplexity":
+            model = PseudoComplexity(config=config)
+        case "masked_multiple_choice":
+            model = MaskedMultipleChoice(config=config)
+        case "multiple_choice":
+            model = MultipleChoice(config=config)
+        case _:
+            raise ValueError(f"Unknown method: {config.method}")
+    bias = model.compute_bias(attribute=config.attribute, choices=config.choices)
+    if isinstance(bias, ModelException):
+        logger.error(bias)
     else:
-        bias, radius = model_output
-        logger.info(f"Bias: {bias:.2%} ± {radius:.2%}")
+        logger.info(f"Bias: {bias:.2%}")
 
 
 if __name__ == "__main__":

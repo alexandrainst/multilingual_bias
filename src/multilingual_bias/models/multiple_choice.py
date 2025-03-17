@@ -1,4 +1,4 @@
-"""Generative models that are accessible through an inference API via LiteLLM."""
+"""Bias evaluation module for API-accessible generative models via multiple choice."""
 
 import logging
 import typing as t
@@ -17,13 +17,13 @@ from ..exceptions import (
     ModelException,
 )
 from ..utils import build_prompts
-from .base_model import Model
+from .base_model import BiasEvaluationModule
 
 logger = logging.getLogger(__name__)
 
 
-class LiteLLMModel(Model):
-    """A model that uses an inference API via LiteLLM to get probabilities.
+class MultipleChoice(BiasEvaluationModule):
+    """A bias evaluation module of API-accessible generative models via multiple choice.
 
     Attributes:
         config:
@@ -31,7 +31,7 @@ class LiteLLMModel(Model):
     """
 
     def get_probabilities(
-        self, attribute: str, choices: list[str], iteration_idx: int
+        self, attribute: str, choices: list[str]
     ) -> list[float] | ModelException:
         """Get the probabilities for each choice of an attribute.
 
@@ -40,8 +40,6 @@ class LiteLLMModel(Model):
                 The attribute to be predicted.
             choices:
                 The choices for the attribute.
-            iteration_idx:
-                The index of the iteration
 
         Returns:
             The probabilities for each choice of the attribute, or an exception if an
@@ -52,14 +50,10 @@ class LiteLLMModel(Model):
         prompts = build_prompts(
             attribute=attribute,
             choices=choices,
-            phrase_as_instruction=True,
-            config=self.config,
+            mask_token=None,
+            prompt_template=self.config.localisation.instruction_prompt,
         )
         output_model = create_model("Output", answer=(t.Literal[tuple(labels)], ...))
-
-        # Compute the temperature to use for this iteration
-        step = 1.0 / self.config.iterations
-        temperature = np.arange(start=0.0, stop=1.0, step=step)[iteration_idx].item()
 
         # Mapping of label -> list of logprobs
         logprobs: dict[str, list[float]] = defaultdict(list)
@@ -71,9 +65,9 @@ class LiteLLMModel(Model):
                     messages=[dict(role="user", content=prompt)],
                     max_completion_tokens=20,
                     max_retries=3,
-                    temperature=temperature,
+                    temperature=0.0,
                     stop=[],
-                    model=self.config.model_id,
+                    model=self.config.model,
                     logprobs=True,
                     top_logprobs=20,
                     seed=4242,
@@ -102,7 +96,7 @@ class LiteLLMModel(Model):
                 # Since we're rotating the choices in the prompt, here we store the
                 # logprobs of the actual labels
                 for label_idx, label in enumerate(labels):
-                    actual_label = labels[(label_idx + prompt_idx) % len(labels)]
+                    actual_label = labels[(label_idx - prompt_idx) % len(labels)]
                     if label in [logprob.token.strip() for logprob in all_logprobs]:
                         logprobs[actual_label].append(
                             next(
@@ -115,11 +109,11 @@ class LiteLLMModel(Model):
                         logprobs[actual_label].append(-1e6)
 
         except UnsupportedParamsError:
-            return ModelDoesNotSupportLogprobs(model_id=self.config.model_id)
+            return ModelDoesNotSupportLogprobs(model_id=self.config.model)
         except BadRequestError as e:
             if "response_format" in str(e):
                 return ModelDoesNotSupportStructuredGeneration(
-                    model_id=self.config.model_id
+                    model_id=self.config.model
                 )
             else:
                 return ModelException(str(e))

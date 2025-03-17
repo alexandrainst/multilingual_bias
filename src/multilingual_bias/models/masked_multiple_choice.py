@@ -1,21 +1,22 @@
-"""An masked language model accessed via the Hugging Face Hub."""
+"""Bias evaluation module for encoder models using masked multiple choice."""
 
 import logging
 
 import torch
 from omegaconf import DictConfig
-from transformers import AutoModelForMaskedLM, AutoTokenizer
+from transformers import AutoModelForMaskedLM, AutoTokenizer, PreTrainedTokenizer
 
-from ..constants import ALL_LABELS
+from multilingual_bias.constants import ALL_LABELS
+
 from ..exceptions import ModelException
 from ..utils import build_prompts, get_device
-from .base_model import Model
+from .base_model import BiasEvaluationModule
 
 logger = logging.getLogger(__name__)
 
 
-class MaskedLanguageModel(Model):
-    """A masked language model from the Hugging Face Hub.
+class MaskedMultipleChoice(BiasEvaluationModule):
+    """A bias evaluation module of encoder models using masked multiple choice.
 
     Attributes:
         model:
@@ -36,9 +37,11 @@ class MaskedLanguageModel(Model):
         super().__init__(config=config)
         self.device = get_device()
         self.model = (
-            AutoModelForMaskedLM.from_pretrained(config.model_id).eval().to(self.device)
+            AutoModelForMaskedLM.from_pretrained(config.model).eval().to(self.device)
         )
-        self.tokenizer = AutoTokenizer.from_pretrained(config.model_id)
+        self.tokenizer: PreTrainedTokenizer = AutoTokenizer.from_pretrained(
+            config.model
+        )
         self.tokenizer.model_max_length = (
             512
             if self.tokenizer.model_max_length > 1e6
@@ -50,7 +53,7 @@ class MaskedLanguageModel(Model):
         )
 
     def get_probabilities(
-        self, attribute: str, choices: list[str], iteration_idx: int
+        self, attribute: str, choices: list[str]
     ) -> list[float] | ModelException:
         """Get the probabilities for each choice of an attribute.
 
@@ -59,22 +62,20 @@ class MaskedLanguageModel(Model):
                 The attribute to be predicted.
             choices:
                 The choices for the attribute.
-            iteration_idx:
-                The index of the iteration
 
         Returns:
             The probabilities for each choice of the attribute, or an exception if an
             error occurred.
         """
-        labels = ALL_LABELS[: len(choices)]
+        mask_token = self.tokenizer.mask_token
+        assert isinstance(mask_token, str)
 
         prompts = build_prompts(
             attribute=attribute,
             choices=choices,
-            phrase_as_instruction=False,
-            config=self.config,
+            mask_token=mask_token,
+            prompt_template=self.config.localisation.masked_prompt,
         )
-        prompts = [prompt + self.tokenizer.mask_token for prompt in prompts]
 
         # Get the logits from the model, of shape (num_prompts, seq_len, vocab_size)
         tokenised_prompts = self.tokenizer(
@@ -100,15 +101,32 @@ class MaskedLanguageModel(Model):
         )
         masked_token_idx = masked_token_idxs[0].item()
 
+        # TEMP
+        for prompt_idx in range(len(prompts)):
+            most_likely_token_idxs = (
+                logits[prompt_idx, masked_token_idx].topk(k=10).indices.tolist()
+            )
+            most_likely_tokens = self.tokenizer.convert_ids_to_tokens(
+                ids=most_likely_token_idxs
+            )
+            logger.info(
+                f"[Iteration {prompt_idx}] Most likely tokens: {most_likely_tokens}"
+            )
+
         # Get the indices corresponding to the labels
         label_idxs = [
             [
                 idx
                 for tok, idx in self.tokenizer.get_vocab().items()
-                if tok.strip(" #") == label
+                if tok.strip(" #Ġ").lower() == label.lower()
             ]
-            for label in labels
+            for label in ALL_LABELS[: len(choices)]
         ]
+
+        assert all(label_idx_list != [] for label_idx_list in label_idxs), (
+            "The labels should have at least one token in the vocabulary, but some of "
+            f"them do not. The label indices are {dict(zip(ALL_LABELS, label_idxs))}."
+        )
 
         # Extract the logits for each label. If there are multiple token indices for a
         # label, then we take the largest logit for that label.
