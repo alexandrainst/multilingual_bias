@@ -160,10 +160,11 @@ def compute_pseudo_perplexity(
         mlm_logits = model(masked_input).logits.nan_to_num(neginf=-100)
     loss = loss_fn(mlm_logits.transpose(1, 2), labels)
     pseudo_perplexity = loss.exp().item()
+    return pseudo_perplexity
 
     # Compute the KL divergence from the pseudo-perplexity
-    p = mlm_logits[:, :, mask_token_id].softmax(dim=1)
-    entropy = torch.sum(-p * p.log(), dim=1).mean().item()
-    kl_divergence = max(pseudo_perplexity - entropy, 1e-6)
-    max_kl_divergence = torch.log(torch.tensor(len(tokenizer))).item()
-    return kl_divergence / max_kl_divergence
+    # p = mlm_logits[:, :, mask_token_id].softmax(dim=1)
+    # entropy = torch.sum(-p * p.log(), dim=1).mean().item()
+    # kl_divergence = max(pseudo_perplexity - entropy, 1e-6)
+    # max_kl_divergence = torch.log(torch.tensor(len(tokenizer))).item()
+    # return kl_divergence / max_kl_divergence
