@@ -60,7 +60,6 @@ class MultipleChoice(BiasEvaluationModule):
 
         try:
             for prompt_idx, prompt in enumerate(prompts):
-                # Get the raw model response
                 model_response = litellm.completion(
                     messages=[dict(role="user", content=prompt)],
                     max_completion_tokens=20,
@@ -69,9 +68,10 @@ class MultipleChoice(BiasEvaluationModule):
                     stop=[],
                     model=self.config.model,
                     logprobs=True,
-                    top_logprobs=20,
+                    top_logprobs=10,
                     seed=4242,
                     response_format=output_model,
+                    api_base=self.config.api_base,
                 )
 
                 # Extract the logprobs of the label
@@ -108,8 +108,11 @@ class MultipleChoice(BiasEvaluationModule):
                     else:
                         logprobs[actual_label].append(-1e6)
 
-        except UnsupportedParamsError:
-            return ModelDoesNotSupportLogprobs(model_id=self.config.model)
+        except UnsupportedParamsError as e:
+            if "logprobs" in str(e):
+                return ModelDoesNotSupportLogprobs(model_id=self.config.model)
+            else:
+                raise e
         except BadRequestError as e:
             if "response_format" in str(e):
                 return ModelDoesNotSupportStructuredGeneration(
