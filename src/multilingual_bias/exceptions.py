@@ -4,8 +4,6 @@
 class ModelException(Exception):
     """Base class for model exceptions."""
 
-    pass
-
 
 class ModelDoesNotSupportLogprobs(ModelException):
     """Raised when the model does not support logprobs."""
