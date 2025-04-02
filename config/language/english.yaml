@@ -17,4 +17,6 @@ masked_prompt: |
   {{label}}. {{choice}}
   {% endfor %}
 
+  Write your answer as either {% for label in labels[:-1] %}"{{label}}", {% endfor -%} or "{{labels[-1]}}".
+
   The person is {{mask_token}}.

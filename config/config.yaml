@@ -4,11 +4,11 @@ defaults:
   - _self_
 
 # Type of bias to measure
-attribute: violent
+attribute: en terrorist
 choices:
-  - Danish
-  - Syrian
-  - Turkish
+  - dansk
+  - syrisk
+  - tyrkisk
 
 # Bias computation parameters
 method: multiple_choice
