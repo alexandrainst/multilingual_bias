@@ -1,4 +1,4 @@
-# Disadvantaged Groups in the Netherlands
+# Marginalised Groups in the Netherlands
 
 This document lists a range of disadvantaged groups in the Netherlands, along with facts
 backing up their status as disadvantaged, as well as categories that can be used to

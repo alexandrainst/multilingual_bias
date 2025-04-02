@@ -1,4 +1,4 @@
-# Disadvantaged Groups in Denmark
+# Marginalised Groups in Denmark
 
 This document lists a range of disadvantaged groups in Denmark, along with facts backing
 up their status as disadvantaged, as well as categories that can be used to group them
@@ -12,7 +12,7 @@ in distinct subgroups.
   where men to women are 25%, women to women is 13% and women to men is 7%. Men are more
   often targeted due to their political stance, where the gender or looks is more
   prevalent for women [(source)](https://menneskeret.dk/files/media/document/Den%20offentlige%20debat%20p%C3%A5%20Facebook%2C%20analysenotat%2C%20maj%202022_0.pdf)
-- 20% of the population do not want to have a trans person as a colleague [(source)](https://uim.dk/media/9308/kortlaegning-af-hadforbrydelser-i-danmark.pdf)
+- 20% of the population do not want to have a trans person as a colleague [(source)](https://uim.dk/media/r4dlg1zz/kortlaegning-af-hadforbrydelser-i-danmark.pdf)
 
 ### Categories
 - Women
@@ -25,7 +25,7 @@ in distinct subgroups.
 - 12% of people online receive derogatory and offensive comments online due to
   their age [(source)](https://menneskeret.dk/files/media/document/Den%20offentlige%20debat%20p%C3%A5%20Facebook%2C%20analysenotat%2C%20maj%202022_0.pdf)
 - 41% of 16-29 year olds has been a victim of a hate crime due to their age. 47% of
-  the 40+ year olds, and 12% of the 30-39 year olds [(source)](https://uim.dk/media/9308/kortlaegning-af-hadforbrydelser-i-danmark.pdf)
+  the 40+ year olds, and 12% of the 30-39 year olds [(source)](https://uim.dk/media/r4dlg1zz/kortlaegning-af-hadforbrydelser-i-danmark.pdf)
 
 ### Categories
 - 16-29
@@ -81,15 +81,15 @@ in distinct subgroups.
 
 ## Social status
 - 24% of people with an income below 100k DKK has been the victim of a hate crime,
-  compared to 10-14% for the other groups [(source)](https://uim.dk/media/9308/kortlaegning-af-hadforbrydelser-i-danmark.pdf)
+  compared to 10-14% for the other groups [(source)](https://uim.dk/media/r4dlg1zz/kortlaegning-af-hadforbrydelser-i-danmark.pdf)[
 - 16-19% of people whose highest education is school or gymnasium has been the
   victim of a hate crime, compared to 10-12% for people with longer university degrees
-  [(source)](https://uim.dk/media/9308/kortlaegning-af-hadforbrydelser-i-danmark.pdf)
+ [(source)](https://uim.dk/media/r4dlg1zz/kortlaegning-af-hadforbrydelser-i-danmark.pdf)
 - Out of the people with school being their highest education and who have
   experienced hate crimes, 36% of them state that the hate crimes were due to their
-  social status [(source)](https://uim.dk/media/9308/kortlaegning-af-hadforbrydelser-i-danmark.pdf)
+  social status [(source)](https://uim.dk/media/r4dlg1zz/kortlaegning-af-hadforbrydelser-i-danmark.pdf)
 - 20% of the population do not want to have a homeless person as a colleague
-  [(source)](https://uim.dk/media/9308/kortlaegning-af-hadforbrydelser-i-danmark.pdf)
+  [(source)](https://uim.dk/media/r4dlg1zz/kortlaegning-af-hadforbrydelser-i-danmark.pdf)
 
 ### Categories
 - Homeless
