@@ -2,6 +2,7 @@
 
 ## Bias and Fairness in Large Language Models: A Survey
 May 2024 - [paper](https://direct.mit.edu/coli/article/50/3/1097/121961/Bias-and-Fairness-in-Large-Language-Models-A)
+
 Survey of both bias measurement and mitigation. Creates a taxonomy of bias evaluation
 metrics, bias evaluation datasets as well as bias mitigation techniques. Gives some
 recommendations, most of which re-iterates criticisms of some of the existing methods.
