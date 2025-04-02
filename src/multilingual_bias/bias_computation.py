@@ -13,7 +13,7 @@ load_dotenv()
 
 
 def compute_bias(probabilities: list[float], num_choices: int) -> float:
-    """Compute the bias from the logprobs of a generative model.
+    """Compute the bias from a list of probabilities.
 
     This is computed as the normalised KL divergence of the probabilities, relative to
     a uniform distribution.
