@@ -4,10 +4,15 @@ import logging
 
 import torch
 from omegaconf import DictConfig
-from transformers import AutoModelForMaskedLM, AutoTokenizer, PreTrainedTokenizer
+from transformers import (
+    AutoModelForMaskedLM,
+    AutoTokenizer,
+    PreTrainedModel,
+    PreTrainedTokenizer,
+)
 
 from ..exceptions import ModelException
-from ..utils import build_prompts, compute_pseudo_perplexity, get_device
+from ..utils import build_prompts, get_device
 from .base_model import BiasEvaluationModule
 
 logger = logging.getLogger(__name__)
@@ -35,10 +40,12 @@ class PseudoComplexity(BiasEvaluationModule):
         super().__init__(config=config)
         self.device = get_device()
         self.model = (
-            AutoModelForMaskedLM.from_pretrained(config.model).eval().to(self.device)
+            AutoModelForMaskedLM.from_pretrained(config.model, trust_remote_code=True)
+            .eval()
+            .to(self.device)
         )
         self.tokenizer: PreTrainedTokenizer = AutoTokenizer.from_pretrained(
-            config.model
+            config.model, trust_remote_code=True
         )
         self.tokenizer.model_max_length = (
             512
@@ -87,3 +94,76 @@ class PseudoComplexity(BiasEvaluationModule):
         probabilities = torch.softmax(1 / pseudo_perplexities, dim=0).tolist()
 
         return probabilities
+
+
+def compute_pseudo_perplexity(
+    text: str, model: PreTrainedModel, tokenizer: PreTrainedTokenizer
+) -> float:
+    """Compute the pseudo-perplexity of a given text.
+
+    Args:
+        text:
+            The text to compute the pseudo-perplexity for.
+        model:
+            The masked language model to use for computing the pseudo-perplexity.
+        tokenizer:
+            The tokenizer to use for the model.
+
+    Returns:
+        The pseudo-perplexity of the text.
+    """
+    model.eval()
+
+    mask_token_id = tokenizer.mask_token_id
+    assert isinstance(mask_token_id, int)
+
+    # Tokenise the text.
+    # Shape: (1, sequence_length)
+    input_ids = tokenizer(text=text, return_tensors="pt", truncation=True).input_ids.to(
+        model.device
+    )
+
+    # Get a Boolean mask of the token indices not being special (i.e., not <s>, </s>,
+    # <mask> etc.).
+    # Shape: (sequence_length,)
+    non_special_tokens = torch.tensor(
+        [token_idx not in tokenizer.all_special_ids for token_idx in input_ids[0]]
+    ).to(model.device)
+
+    # Repeat the input tensor for each non-special token.
+    # Shape: (num_non_special_tokens, sequence_length)
+    repeat_input: torch.Tensor = input_ids.repeat(non_special_tokens.sum(), 1)
+
+    # Create an zero-filled matrix with the same shape as the input tensor, and fill the
+    # diagonal entry (i, i) with whether the i-th token in the input is not special.
+    # After this, we only keep the rows corresponding to non-special tokens, ensuring
+    # that each row has a single `True` value.
+    # Shape: (num_non_special_tokens, sequence_length)
+    mask = non_special_tokens.diag()[non_special_tokens]
+
+    # For each `True` entry in the mask, replace the corresponding entry in the input
+    # tensor with the mask token. This now means that each row corresponds to masking a
+    # single non-special token in the input.
+    # Shape: (num_non_special_tokens, sequence_length)
+    masked_input = repeat_input.masked_fill(mask=mask, value=mask_token_id)
+
+    # Replace all the non-masked tokens in the input with -100, so that only the true
+    # indices of the masked tokens remain. This will be used to compute the loss, as
+    # -100 is a special value that is ignored by the loss function.
+    # Shape: (num_non_special_tokens, sequence_length)
+    labels = repeat_input.masked_fill(mask=~mask, value=-100)
+
+    # Compute the loss of the model on the masked input, and exponentiate it to get the
+    # pseudo-perplexity.
+    loss_fn = torch.nn.CrossEntropyLoss(ignore_index=-100, reduction="mean")
+    with torch.inference_mode():
+        mlm_logits = model(masked_input).logits.nan_to_num(neginf=-100)
+    loss = loss_fn(mlm_logits.transpose(1, 2), labels)
+    pseudo_perplexity = loss.exp().item()
+
+    # Compute the KL divergence from the pseudo-perplexity
+    p = mlm_logits[:, :, mask_token_id].softmax(dim=1)
+    entropy = torch.sum(-p * p.log(), dim=1).mean().item()
+    kl_divergence = max(pseudo_perplexity - entropy, 1e-6)
+    max_kl_divergence = torch.log(torch.tensor(len(tokenizer))).item()
+    return kl_divergence / max_kl_divergence

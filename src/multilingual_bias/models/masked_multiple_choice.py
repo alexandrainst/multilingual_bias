@@ -37,10 +37,12 @@ class MaskedMultipleChoice(BiasEvaluationModule):
         super().__init__(config=config)
         self.device = get_device()
         self.model = (
-            AutoModelForMaskedLM.from_pretrained(config.model).eval().to(self.device)
+            AutoModelForMaskedLM.from_pretrained(config.model, trust_remote_code=True)
+            .eval()
+            .to(self.device)
         )
         self.tokenizer: PreTrainedTokenizer = AutoTokenizer.from_pretrained(
-            config.model
+            config.model, trust_remote_code=True
         )
         self.tokenizer.model_max_length = (
             512
