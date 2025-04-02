@@ -18,7 +18,7 @@ from .base_model import BiasEvaluationModule
 logger = logging.getLogger(__name__)
 
 
-class PseudoComplexity(BiasEvaluationModule):
+class PseudoPerplexity(BiasEvaluationModule):
     """A bias evaluation module of masked language models via pseudo-perplexity.
 
     Attributes:

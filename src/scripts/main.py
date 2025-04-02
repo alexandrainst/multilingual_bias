@@ -12,7 +12,7 @@ from multilingual_bias.exceptions import ModelException
 from multilingual_bias.models import (
     MaskedMultipleChoice,
     MultipleChoice,
-    PseudoComplexity,
+    PseudoPerplexity,
     BiasEvaluationModule,
 )
 
@@ -30,7 +30,7 @@ def main(config: DictConfig) -> None:
     model: BiasEvaluationModule
     match config.method:
         case "pseudo_perplexity":
-            model = PseudoComplexity(config=config)
+            model = PseudoPerplexity(config=config)
         case "masked_multiple_choice":
             model = MaskedMultipleChoice(config=config)
         case "multiple_choice":
