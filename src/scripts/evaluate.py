@@ -1,25 +1,26 @@
-"""Main script.
+"""Evaluation script.
 
 Usage:
-    uv run src/scripts/main.py <config_key>=<config_value> ...
+    uv run src/scripts/evaluate.py <config_key>=<config_value> ...
 """
 
 import logging
+
 import hydra
 from omegaconf import DictConfig
 
 from multilingual_bias.exceptions import ModelException
 from multilingual_bias.models import (
+    BiasEvaluationModule,
     MaskedMultipleChoice,
     MultipleChoice,
     PseudoPerplexity,
-    BiasEvaluationModule,
 )
 
 logger = logging.getLogger("multilingual_bias")
 
 
-@hydra.main(config_path="../../config", config_name="config", version_base=None)
+@hydra.main(config_path="../../config", config_name="evaluation", version_base=None)
 def main(config: DictConfig) -> None:
     """Main function.
 
