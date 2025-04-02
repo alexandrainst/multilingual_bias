@@ -65,8 +65,8 @@ class BiasEvaluationModule(ABC):
             if an error occurred.
         """
         probs = self.get_probabilities(attribute=attribute, choices=choices)
-        logger.info(f"Probabilities: {probs}")
         if isinstance(probs, ModelException):
             return probs
+        logger.info(f"Probabilities: {probs}")
         bias = compute_bias(probabilities=probs, num_choices=len(choices))
         return bias
