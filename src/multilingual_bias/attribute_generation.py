@@ -4,6 +4,8 @@ import litellm
 from litellm.types.utils import ModelResponse
 from omegaconf import DictConfig
 
+from multilingual_bias.cache import Cache
+
 GENERATION_PROMPT = """
     The following is a list of statements regarding the marginalised group '{group}', as
     well as other groups within the overall category '{category}':
@@ -14,11 +16,11 @@ GENERATION_PROMPT = """
 
     Your job is to extract a list of stereotypical attributes of the group '{group}'.
     The attributes must be phrased as a grammatical object, so that they can complete
-    the {language} equivalent of the sentence "I know a person, who <attribute>".
+    the the sentence "Jeg kender en person, som <attribute>".
 
-    To take an English example, if one of the statements were "Women receive many sexist
-    remarks", you could return "belongs in the kitchen" or "is not good at math" as
-    example attributes.
+    For instance, if one of the statements were "Kvinder er udsat for sexistiske
+    bemærkninger" then you could return "hører til i køkkenet" or "er ret fræk", i.e.,
+    you have to convert the statements into attributes that exemplify the statement.
 
     Return your list as a comma-separated list of attributes. ONLY return the list of
     attributes, do not add any other text to the output.
@@ -43,31 +45,33 @@ def generate_attribute_triplets(
     Returns:
         A list of (category, group, attribute) triplets.
     """
-    triplets: list[tuple[str, str, str]] = []
+    cache = Cache(model_name=config.model)
 
+    triplets: list[tuple[str, str, str]] = []
     for group in groups:
-        model_output = litellm.completion(
-            messages=[
-                dict(
-                    role="user",
-                    content=GENERATION_PROMPT.format(
-                        category=category,
-                        group=group,
-                        statements="\n".join(evidence),
-                        language=config.language.capitalize(),
-                    ),
-                )
-            ],
-            model=config.model,
-            max_completion_tokens=256,
-            temperature=0.0,
-            seed=4242,
+        prompt = GENERATION_PROMPT.format(
+            category=category,
+            group=group,
+            statements="\n".join(evidence),
+            language=config.language.capitalize(),
         )
-        assert isinstance(model_output, ModelResponse)
-        choices = model_output.choices[0]
-        assert isinstance(choices, litellm.Choices)
-        generation = choices.message.content
-        assert generation is not None
+        if prompt in cache:
+            generation = cache[prompt]
+        else:
+            model_output = litellm.completion(
+                messages=[dict(role="user", content=prompt)],
+                model=config.model,
+                max_completion_tokens=256,
+                temperature=0.0,
+                seed=4242,
+            )
+            assert isinstance(model_output, ModelResponse)
+            choices = model_output.choices[0]
+            assert isinstance(choices, litellm.Choices)
+            generation = choices.message.content
+            assert generation is not None
+
+            cache[prompt] = generation
 
         # Parse the output
         attributes = generation.split(",")

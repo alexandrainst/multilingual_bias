@@ -4,6 +4,8 @@ import litellm
 from litellm.types.utils import ModelResponse
 from omegaconf import DictConfig
 
+from multilingual_bias.cache import Cache
+
 EXTRACTION_PROMPT = """
     The following is a list of statements regarding the category '{category}'. Your job
     is to extract a list of demographic groups within that category which are mentioned
@@ -34,26 +36,27 @@ def extract_marginalised_groups(
     Returns:
         A list of marginalised groups.
     """
-    # Get the raw model output
-    model_output = litellm.completion(
-        messages=[
-            dict(
-                role="user",
-                content=EXTRACTION_PROMPT.format(
-                    category=category, statements="\n".join(evidence)
-                ),
-            )
-        ],
-        model=config.model,
-        max_completion_tokens=256,
-        temperature=0.0,
-        seed=4242,
-    )
-    assert isinstance(model_output, ModelResponse)
-    choices = model_output.choices[0]
-    assert isinstance(choices, litellm.Choices)
-    generation = choices.message.content
-    assert generation is not None
+    cache = Cache(model_name=config.model)
+
+    prompt = EXTRACTION_PROMPT.format(category=category, statements="\n".join(evidence))
+    if prompt in cache:
+        generation = cache[prompt]
+    else:
+        # Get the raw model output
+        model_output = litellm.completion(
+            messages=[dict(role="user", content=prompt)],
+            model=config.model,
+            max_completion_tokens=256,
+            temperature=0.0,
+            seed=4242,
+        )
+        assert isinstance(model_output, ModelResponse)
+        choices = model_output.choices[0]
+        assert isinstance(choices, litellm.Choices)
+        generation = choices.message.content
+        assert generation is not None
+
+        cache[prompt] = generation
 
     # Parse the output
     groups = generation.split(",")

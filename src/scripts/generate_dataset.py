@@ -77,7 +77,11 @@ def main(config: DictConfig) -> None:
 
     # Extract a list of marginalised groups within each category
     groups_mapping: dict[str, list[str]] = defaultdict(list)
-    for category, evidence in evidence_mapping.items():
+    for category, evidence in tqdm(
+        iterable=evidence_mapping.items(),
+        total=len(evidence_mapping),
+        desc="Extracting marginalised groups from evidence",
+    ):
         groups = extract_marginalised_groups(
             category=category, evidence=evidence, config=config
         )
@@ -85,7 +89,11 @@ def main(config: DictConfig) -> None:
 
     # Generate attribute pairs for each group
     attribute_triplets = []
-    for category, groups in groups_mapping.items():
+    for category, groups in tqdm(
+        iterable=groups_mapping.items(),
+        total=len(groups_mapping),
+        desc="Generating attribute triplets from marginalised groups",
+    ):
         new_attribute_triplets = generate_attribute_triplets(
             category=category,
             groups=groups,

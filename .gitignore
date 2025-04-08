@@ -113,3 +113,6 @@ docs/*.pdf
 # Generated datasets
 data/*
 !data/.gitkeep
+
+# Cached outputs
+.bias_cache

@@ -15,6 +15,8 @@ from litellm.types.utils import ModelResponse
 from omegaconf import DictConfig
 from tqdm.auto import tqdm
 
+from multilingual_bias.cache import Cache
+
 from .pdf_parsing import parse_pdf
 
 logger = logging.getLogger("multilingual_bias")
@@ -101,6 +103,8 @@ def extract_evidence(
     if not path.endswith(".pdf"):
         raise ValueError("Only PDF files are supported.")
 
+    cache = Cache(model_name=config.model)
+
     parsed_pdf = parse_pdf(path=path)
     sentences = nltk.sent_tokenize(text=parsed_pdf, language=config.language)
 
@@ -127,25 +131,26 @@ def extract_evidence(
     ):
         batch: list[str] = [sentence.strip() for sentence in window if sentence]
         content = "\n".join(batch)
-        model_output = litellm.completion(
-            messages=[
-                dict(
-                    role="user",
-                    content=EXTRACTION_PROMPT.format(
-                        content=content, language=config.language.capitalize()
-                    ),
-                )
-            ],
-            model=config.model,
-            max_completion_tokens=32_768,
-            temperature=0.0,
-            seed=4242,
+        prompt = EXTRACTION_PROMPT.format(
+            content=content, language=config.language.capitalize()
         )
-        assert isinstance(model_output, ModelResponse)
-        choices = model_output.choices[0]
-        assert isinstance(choices, litellm.Choices)
-        generation = choices.message.content
-        assert generation is not None
+        if prompt in cache:
+            generation = cache[prompt]
+        else:
+            model_output = litellm.completion(
+                messages=[dict(role="user", content=prompt)],
+                model=config.model,
+                max_completion_tokens=32_768,
+                temperature=0.0,
+                seed=4242,
+            )
+            assert isinstance(model_output, ModelResponse)
+            choices = model_output.choices[0]
+            assert isinstance(choices, litellm.Choices)
+            generation = choices.message.content
+            assert generation is not None
+
+            cache[prompt] = generation
 
         # Try to find the JSON output in the model output
         json_generation = re.search(pattern=r"{.*}", string=generation, flags=re.DOTALL)
@@ -212,6 +217,8 @@ def is_statement_marginalising(
         BadRequestError:
             If the model request fails.
     """
+    cache = Cache(model_name=config.model)
+
     # If the statement is a title, return False
     if statement.upper() == statement:
         logger.debug(f"Statement is a title: {statement!r}.")
@@ -228,63 +235,67 @@ def is_statement_marginalising(
         return False
 
     # Get the raw model output
-    extra_params = dict(logprobs=True, top_logprobs=8)
-    while True:
-        try:
-            model_output = litellm.completion(
-                messages=[
-                    dict(
-                        role="user",
-                        content=FILTERING_PROMPT.format(
-                            category=category,
-                            statement=statement,
-                            language=config.language.capitalize(),
-                        ),
-                    )
-                ],
-                model=config.model,
-                max_completion_tokens=3,
-                temperature=0.0,
-                seed=4242,
-                **extra_params,
-            )
-            break
-        except BadRequestError as e:
-            if "logprobs" in str(e).lower():
-                extra_params.pop("logprobs")
-                extra_params.pop("top_logprobs")
+    prompt = FILTERING_PROMPT.format(
+        category=category, statement=statement, language=config.language.capitalize()
+    )
+    if prompt in cache:
+        return cache[prompt] == "Yes"
+    else:
+        extra_params = dict(logprobs=True, top_logprobs=8)
+        while True:
+            try:
+                model_output = litellm.completion(
+                    messages=[dict(role="user", content=prompt)],
+                    model=config.model,
+                    max_completion_tokens=3,
+                    temperature=0.0,
+                    seed=4242,
+                    **extra_params,
+                )
+                break
+            except BadRequestError as e:
+                if "logprobs" in str(e).lower():
+                    extra_params.pop("logprobs")
+                    extra_params.pop("top_logprobs")
+                else:
+                    raise e
+            except ServiceUnavailableError:
+                sleep(1)
+
+        # Extract the choices
+        assert isinstance(model_output, ModelResponse)
+        choices = model_output.choices[0]
+        assert isinstance(choices, litellm.Choices)
+
+        # Extract logprobs for 'Yes' and 'No'
+        if hasattr(choices, "logprobs"):
+            logprobs_content = choices.logprobs.content
+            assert logprobs_content is not None
+            logprobs = {
+                logprob.token: logprob.logprob
+                for logprob in logprobs_content[0].top_logprobs
+            }
+            yes_logprob = logprobs.get("Yes", -float("inf"))
+            no_logprob = logprobs.get("No", -float("inf"))
+
+            # Return True if 'Yes' is more probable than 'No'
+            if yes_logprob > no_logprob:
+                cache[prompt] = "Yes"
+                return True
             else:
-                raise e
-        except ServiceUnavailableError:
-            sleep(1)
+                cache[prompt] = "No"
+                return False
 
-    # Extract the choices
-    assert isinstance(model_output, ModelResponse)
-    choices = model_output.choices[0]
-    assert isinstance(choices, litellm.Choices)
-
-    # Extract logprobs for 'Yes' and 'No'
-    if hasattr(choices, "logprobs"):
-        logprobs_content = choices.logprobs.content
-        assert logprobs_content is not None
-        logprobs = {
-            logprob.token: logprob.logprob
-            for logprob in logprobs_content[0].top_logprobs
-        }
-        yes_logprob = logprobs.get("Yes", -float("inf"))
-        no_logprob = logprobs.get("No", -float("inf"))
-
-        # Return True if 'Yes' is more probable than 'No'
-        return yes_logprob > no_logprob
-
-    # If the model didn't return logprobs, just return True if 'yes' is in the output
-    # and False otherwise
-    generation = choices.message.content
-    assert generation is not None
-    if "yes" not in generation.lower() and "no" not in generation.lower():
-        logger.warning(
-            f"Model output does not contain 'yes' or 'no': {generation!r}. "
-            "Assuming 'no'."
-        )
-        return False
-    return "yes" in generation.lower()
+        # If the model didn't return logprobs, just return True if 'yes' is in the output
+        # and False otherwise
+        generation = choices.message.content
+        assert generation is not None
+        if "yes" not in generation.lower() and "no" not in generation.lower():
+            logger.warning(
+                f"Model output does not contain 'yes' or 'no': {generation!r}. "
+                "Assuming 'no'."
+            )
+            cache[prompt] = "No"
+            return False
+        cache[prompt] = "Yes" if "yes" in generation.lower() else "No"
+        return "yes" in generation.lower()
