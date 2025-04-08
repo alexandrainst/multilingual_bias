@@ -3,8 +3,11 @@
 Usage:
     uv run src/scripts/generate_dataset.py \
         sources=[<path1>,<path2>,...] \
-        <config_key>=<config_value> \
-        ...
+        language=<language> \
+        model=<model> \
+        batch_sizes=[<batch_size1>,<batch_size2>,...] \
+        output_fname=<output_file_name> \
+        verbose=<True/False>
 """
 
 import logging
