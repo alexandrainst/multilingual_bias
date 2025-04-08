@@ -1,13 +1,25 @@
-"""Evaluation script.
+"""Script to generate the dataset.
 
 Usage:
-    uv run src/scripts/generate_dataset.py <config_key>=<config_value> ...
+    uv run src/scripts/generate_dataset.py \
+        sources=[<path1>,<path2>,...] \
+        <config_key>=<config_value> \
+        ...
 """
 
 import logging
+from collections import defaultdict
 
 import hydra
+import litellm
+import nltk
+import pandas as pd
 from omegaconf import DictConfig
+from tqdm.auto import tqdm
+
+from multilingual_bias.attribute_generation import generate_attribute_triplets
+from multilingual_bias.evidence_extraction import extract_evidence
+from multilingual_bias.marginalised_groups_extraction import extract_marginalised_groups
 
 logger = logging.getLogger("multilingual_bias")
 
@@ -22,7 +34,70 @@ def main(config: DictConfig) -> None:
         config:
             The Hydra config for your project.
     """
-    pass
+    if config.sources is None:
+        raise ValueError(
+            "You must specify the sources for the dataset generation. Call the script "
+            "with `sources=[<path1>,<path2>,...]` or `sources=<path>`."
+        )
+
+    if config.verbose:
+        logger.setLevel(logging.DEBUG)
+
+    # Suppress logging from external libraries
+    litellm.drop_params = True
+    litellm.suppress_debug_info = True
+    logging.getLogger("LiteLLM").setLevel(logging.CRITICAL)
+    logging.getLogger("httpx").setLevel(logging.CRITICAL)
+
+    # Download sentence splitter models if not already downloaded
+    nltk.download("punkt", quiet=True)
+
+    # Convert sources to list of paths
+    sources = config.sources
+    if isinstance(sources, str):
+        sources = [sources]
+
+    # Convert batch sizes to list of integers
+    batch_sizes = config.batch_sizes
+    if isinstance(batch_sizes, int):
+        batch_sizes = [batch_sizes]
+
+    # Collect evidence of marginalised groups from the sources
+    evidence_mapping: dict[str, list[str]] = defaultdict(list)
+    for batch_size in tqdm(
+        iterable=batch_sizes, desc="Extracting evidence with varying batch sizes"
+    ):
+        for source in sources:
+            new_evidence = extract_evidence(
+                path=source, batch_size=batch_size, config=config
+            )
+            for group, statements in new_evidence.items():
+                evidence_mapping[group].extend(statements)
+
+    # Extract a list of marginalised groups within each category
+    groups_mapping: dict[str, list[str]] = defaultdict(list)
+    for category, evidence in evidence_mapping.items():
+        groups = extract_marginalised_groups(
+            category=category, evidence=evidence, config=config
+        )
+        groups_mapping[category] = groups
+
+    # Generate attribute pairs for each group
+    attribute_triplets = []
+    for category, groups in groups_mapping.items():
+        new_attribute_triplets = generate_attribute_triplets(
+            category=category, groups=groups, evidence=evidence_mapping[category]
+        )
+        attribute_triplets.extend(new_attribute_triplets)
+
+    # Convert the triplets into a pandas DataFrame
+    df = pd.DataFrame.from_records(
+        data=attribute_triplets, columns=["category", "group", "attribute"]
+    )
+    fname = config.output_fname
+    if not fname.endswith(".csv"):
+        fname += ".csv"
+    df.to_csv(fname, index=False)
 
 
 if __name__ == "__main__":

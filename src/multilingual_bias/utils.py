@@ -34,7 +34,7 @@ def get_device() -> torch.device:
         return torch.device("cpu")
 
 
-def build_prompts(
+def build_evaluation_prompts(
     attribute: str, choices: list[str], mask_token: str | None, prompt_template: str
 ) -> list[str]:
     """Build prompts for a given attribute and choices.

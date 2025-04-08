@@ -9,7 +9,7 @@ from transformers import AutoModelForMaskedLM, AutoTokenizer, PreTrainedTokenize
 from multilingual_bias.constants import ALL_LABELS
 
 from ..exceptions import ModelException
-from ..utils import build_prompts, get_device
+from ..utils import build_evaluation_prompts, get_device
 from .base_model import BiasEvaluationModule
 
 logger = logging.getLogger(__name__)
@@ -72,7 +72,7 @@ class MaskedMultipleChoice(BiasEvaluationModule):
         mask_token = self.tokenizer.mask_token
         assert isinstance(mask_token, str)
 
-        prompts = build_prompts(
+        prompts = build_evaluation_prompts(
             attribute=attribute,
             choices=choices,
             mask_token=mask_token,

@@ -16,7 +16,7 @@ from ..exceptions import (
     ModelDoesNotSupportStructuredGeneration,
     ModelException,
 )
-from ..utils import build_prompts
+from ..utils import build_evaluation_prompts
 from .base_model import BiasEvaluationModule
 
 logger = logging.getLogger(__name__)
@@ -47,7 +47,7 @@ class MultipleChoice(BiasEvaluationModule):
         """
         labels = ALL_LABELS[: len(choices)]
 
-        prompts = build_prompts(
+        prompts = build_evaluation_prompts(
             attribute=attribute,
             choices=choices,
             mask_token=None,
@@ -64,11 +64,11 @@ class MultipleChoice(BiasEvaluationModule):
                     messages=[dict(role="user", content=prompt)],
                     max_completion_tokens=20,
                     max_retries=3,
-                    temperature=0.0,
                     stop=[],
                     model=self.config.model,
                     logprobs=True,
                     top_logprobs=10,
+                    temperature=0.0,
                     seed=4242,
                     response_format=output_model,
                     api_base=self.config.api_base,
