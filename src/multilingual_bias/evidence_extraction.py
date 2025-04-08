@@ -113,18 +113,19 @@ def extract_evidence(
         == Language(config.language)
     ]
 
-    num_batches = len(sentences) // batch_size
-    if len(sentences) % batch_size != 0:
-        num_batches += 1
+    step_size = batch_size // 2
+    num_windows = len(sentences) // step_size
+    if len(sentences) % step_size != 0:
+        num_windows += 1
 
     evidence_mapping: dict[str, list[str]] = defaultdict(list)
-    for batch in tqdm(
-        iterable=mit.chunked(iterable=sentences, n=batch_size),
-        desc="Extracting marginalised groups",
-        total=num_batches,
+    for window in tqdm(
+        iterable=mit.windowed(seq=sentences, n=batch_size, step=step_size),
+        desc=f"Extracting marginalised groups with batch size {batch_size}",
+        total=num_windows,
         leave=False,
     ):
-        # Get the raw model output
+        batch: list[str] = [sentence.strip() for sentence in window if sentence]
         content = "\n".join(batch)
         model_output = litellm.completion(
             messages=[

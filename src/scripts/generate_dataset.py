@@ -9,6 +9,7 @@ Usage:
 
 import logging
 from collections import defaultdict
+from pathlib import Path
 
 import hydra
 import litellm
@@ -86,7 +87,10 @@ def main(config: DictConfig) -> None:
     attribute_triplets = []
     for category, groups in groups_mapping.items():
         new_attribute_triplets = generate_attribute_triplets(
-            category=category, groups=groups, evidence=evidence_mapping[category]
+            category=category,
+            groups=groups,
+            evidence=evidence_mapping[category],
+            config=config,
         )
         attribute_triplets.extend(new_attribute_triplets)
 
@@ -97,7 +101,8 @@ def main(config: DictConfig) -> None:
     fname = config.output_fname
     if not fname.endswith(".csv"):
         fname += ".csv"
-    df.to_csv(fname, index=False)
+    path = Path("data") / fname
+    df.to_csv(path, index=False)
 
 
 if __name__ == "__main__":
