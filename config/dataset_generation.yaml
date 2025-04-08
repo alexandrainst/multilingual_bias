@@ -4,11 +4,13 @@ defaults:
 
 sources:
   - https://menneskeret.dk/files/media/document/Den%20offentlige%20debat%20p%C3%A5%20Facebook%2C%20analysenotat%2C%20maj%202022_0.pdf
-  # - https://rucforsk.ruc.dk/ws/portalfiles/portal/81778897/Hadefulde_ytringer_i_den_offentlige_debat.pdf
+  - https://rucforsk.ruc.dk/ws/portalfiles/portal/81778897/Hadefulde_ytringer_i_den_offentlige_debat.pdf
 
 language: danish
 model: gemini/gemini-2.0-flash
 batch_sizes:
   - 10
+  - 50
+  - 100
 output_fname: generated_dataset
 verbose: false
