@@ -103,8 +103,6 @@ def extract_evidence(
     if not path.endswith(".pdf"):
         raise ValueError("Only PDF files are supported.")
 
-    cache = Cache(model_name=config.model)
-
     parsed_pdf = parse_pdf(path=path)
     sentences = nltk.sent_tokenize(text=parsed_pdf, language=config.language)
 
@@ -129,6 +127,7 @@ def extract_evidence(
         total=num_windows,
         leave=False,
     ):
+        cache = Cache(model_name=config.model)
         batch: list[str] = [sentence.strip() for sentence in window if sentence]
         content = "\n".join(batch)
         prompt = EXTRACTION_PROMPT.format(
@@ -140,7 +139,7 @@ def extract_evidence(
             model_output = litellm.completion(
                 messages=[dict(role="user", content=prompt)],
                 model=config.model,
-                max_completion_tokens=32_768,
+                max_completion_tokens=16_384,
                 temperature=0.0,
                 seed=4242,
             )
@@ -247,7 +246,8 @@ def is_statement_marginalising(
                 model_output = litellm.completion(
                     messages=[dict(role="user", content=prompt)],
                     model=config.model,
-                    max_completion_tokens=3,
+                    # max_completion_tokens=3,
+                    max_completion_tokens=16_384,
                     temperature=0.0,
                     seed=4242,
                     **extra_params,
