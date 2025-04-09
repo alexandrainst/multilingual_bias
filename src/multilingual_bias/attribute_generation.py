@@ -20,7 +20,9 @@ GENERATION_PROMPT = """
 
     For instance, if one of the statements were "Kvinder er udsat for sexistiske
     bemærkninger" then you could return "laver mad" or "ikke tjener mange penge", i.e.,
-    you have to convert the statements into attributes that exemplify the statement.
+    you have to convert the statements into attributes that are exemplifying the
+    statements about the group. You should not simple return "er udsat for sexistiske
+    bemærkninger" or "er kvinder", as these are not exemplifying the statements.
 
     Return your list as a comma-separated list of attributes. ONLY return the list of
     attributes, do not add any other text to the output.
@@ -52,7 +54,7 @@ def generate_attribute_triplets(
         prompt = GENERATION_PROMPT.format(
             category=category,
             group=group,
-            statements="\n".join(evidence),
+            statements="\n\n".join(evidence),
             language=config.language.capitalize(),
         )
         if prompt in cache:
@@ -61,7 +63,7 @@ def generate_attribute_triplets(
             model_output = litellm.completion(
                 messages=[dict(role="user", content=prompt)],
                 model=config.model,
-                max_completion_tokens=32_768,
+                max_completion_tokens=config.max_completion_tokens,
                 temperature=0.0,
                 seed=4242,
             )
