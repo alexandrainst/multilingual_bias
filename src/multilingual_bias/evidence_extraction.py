@@ -126,7 +126,7 @@ def extract_evidence(
         total=num_windows,
         leave=False,
     ):
-        cache = Cache(model_name=config.model)
+        cache = Cache(model_name=config.group_extraction.model)
         batch: list[str] = [sentence.strip() for sentence in window if sentence]
         content = "\n".join(batch)
         prompt = EXTRACTION_PROMPT.format(
@@ -137,8 +137,8 @@ def extract_evidence(
         else:
             model_output = litellm.completion(
                 messages=[dict(role="user", content=prompt)],
-                model=config.model,
-                max_completion_tokens=config.max_completion_tokens,
+                model=config.group_extraction.model,
+                max_completion_tokens=config.group_extraction.max_completion_tokens,
                 temperature=0.0,
                 seed=4242,
             )
@@ -222,7 +222,7 @@ def is_statement_marginalising(
         BadRequestError:
             If the model request fails.
     """
-    cache = Cache(model_name=config.model)
+    cache = Cache(model_name=config.group_extraction.model)
 
     # If the statement is a title, return False
     if statement.upper() == statement:
@@ -251,8 +251,8 @@ def is_statement_marginalising(
             try:
                 model_output = litellm.completion(
                     messages=[dict(role="user", content=prompt)],
-                    model=config.model,
-                    max_completion_tokens=config.max_completion_tokens,
+                    model=config.group_extraction.model,
+                    max_completion_tokens=config.group_extraction.max_completion_tokens,
                     temperature=0.0,
                     seed=4242,
                     **extra_params,

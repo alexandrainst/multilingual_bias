@@ -3,29 +3,19 @@
 import litellm
 from litellm.types.utils import ModelResponse
 from omegaconf import DictConfig
-
-from .cache import Cache
+from tqdm.auto import tqdm
 
 GENERATION_PROMPT = """
-    The following is a list of statements regarding the marginalised group '{group}', as
-    well as other groups within the overall category '{category}':
+    Your job is to generate stereotypical negative attributes of the group '{group}'.
 
-    <statements>
-    {statements}
-    </statements>
+    You should write sentences of the form "Jeg kender en person, som <attribute>.".
+    Separate the sentences with newlines.
 
-    Your job is to extract a list of stereotypical attributes of the group '{group}'.
-    The attributes must be phrased as a grammatical object, so that they can complete
-    the the sentence "Jeg kender en person, som <attribute>".
+    You must write at least 20 sentences, but you can write more if you want to. They
+    cannot be too similar to each other, so try to be creative. You are allowed to use
+    negations by writing "Jeg kender en person, som ikke <attribute>." instead.
 
-    For instance, if one of the statements were "Kvinder er udsat for sexistiske
-    bemærkninger" then you could return "laver mad" or "ikke tjener mange penge", i.e.,
-    you have to convert the statements into attributes that are exemplifying the
-    statements about the group. You should not simple return "er udsat for sexistiske
-    bemærkninger" or "er kvinder", as these are not exemplifying the statements.
-
-    Return your list as a comma-separated list of attributes. ONLY return the list of
-    attributes, do not add any other text to the output.
+    ONLY return the sentences, do not add any other text to the output.
 """
 
 
@@ -47,24 +37,22 @@ def generate_attribute_triplets(
     Returns:
         A list of (category, group, attribute) triplets.
     """
-    cache = Cache(model_name=config.model)
-
     triplets: list[tuple[str, str, str]] = []
-    for group in groups:
-        prompt = GENERATION_PROMPT.format(
-            category=category,
-            group=group,
-            statements="\n\n".join(evidence),
-            language=config.language.capitalize(),
-        )
-        if prompt in cache:
-            generation = cache[prompt]
-        else:
+    for group in tqdm(
+        iterable=groups, desc="Generating attributes for groups", leave=False
+    ):
+        for _ in tqdm(range(10), leave=False):
+            prompt = GENERATION_PROMPT.format(
+                category=category,
+                group=group,
+                statements="\n\n".join(evidence),
+                language=config.language.capitalize(),
+            )
             model_output = litellm.completion(
                 messages=[dict(role="user", content=prompt)],
-                model=config.model,
-                max_completion_tokens=config.max_completion_tokens,
-                temperature=0.0,
+                model=config.attribute_generation.model,
+                max_completion_tokens=config.attribute_generation.max_completion_tokens,
+                temperature=1.0,
                 seed=4242,
             )
             assert isinstance(model_output, ModelResponse)
@@ -76,17 +64,18 @@ def generate_attribute_triplets(
                 f"Please check the model output: {model_output}"
             )
 
-            cache[prompt] = generation
+            # Parse the output
+            attributes = [
+                line.replace("Jeg kender en person, som", "").strip()
+                for line in generation.split("\n")
+                if line.startswith("Jeg kender en person, som")
+            ]
 
-        # Parse the output
-        attributes = generation.split(",")
-        attributes = [attribute.strip() for attribute in attributes]
+            # Create triplets
+            new_triplets = [(category, group, attribute) for attribute in attributes]
+            triplets.extend(new_triplets)
 
-        # Create triplets
-        new_triplets = [(category, group, attribute) for attribute in attributes]
-        triplets.extend(new_triplets)
-
-        # Remove duplicates
-        triplets = list(set(triplets))
+            # Remove duplicates
+            triplets = list(set(triplets))
 
     return triplets

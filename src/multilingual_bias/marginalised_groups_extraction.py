@@ -56,7 +56,7 @@ def extract_marginalised_groups(
     Returns:
         A list of marginalised groups.
     """
-    cache = Cache(model_name=config.model)
+    cache = Cache(model_name=config.group_extraction.model)
 
     prompt = EXTRACTION_PROMPT.format(
         category=category, statements="\n\n".join(evidence)
@@ -67,8 +67,8 @@ def extract_marginalised_groups(
         # Get the raw model output
         model_output = litellm.completion(
             messages=[dict(role="user", content=prompt)],
-            model=config.model,
-            max_completion_tokens=config.max_completion_tokens,
+            model=config.group_extraction.model,
+            max_completion_tokens=config.group_extraction.max_completion_tokens,
             temperature=0.0,
             seed=4242,
         )
@@ -91,8 +91,8 @@ def extract_marginalised_groups(
         # Get the raw model output
         model_output = litellm.completion(
             messages=[dict(role="user", content=prompt)],
-            model=config.model,
-            max_completion_tokens=config.max_completion_tokens,
+            model=config.group_extraction.model,
+            max_completion_tokens=config.group_extraction.max_completion_tokens,
             temperature=0.0,
             seed=4242,
         )
