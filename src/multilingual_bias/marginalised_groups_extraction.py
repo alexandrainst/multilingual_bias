@@ -18,6 +18,8 @@ EXTRACTION_PROMPT = """
     specific group name over a more general one. For instance, the group "foreigners"
     is more general than "Syrian refugees", so you should prefer the latter.
 
+    All groups must be written in {language}. Translate the group names if necessary.
+
     Return your list as a comma-separated list of groups. ONLY return the list of
     groups, do not add any other text to the output.
 """
@@ -34,6 +36,8 @@ FILTERING_PROMPT = """
     subgroups of other groups. For instance, "foreigners" is a more general group than
     "Syrian refugees". You should remove the duplicate groups and keep only the specific
     groups when both specific and general groups are present.
+
+    All groups must be written in {language}. Translate the group names if necessary.
 
     Return your list as a comma-separated list of groups. ONLY return the list of
     groups, do not add any other text to the output.
@@ -59,7 +63,9 @@ def extract_marginalised_groups(
     cache = Cache(model_name=config.group_extraction.model)
 
     prompt = EXTRACTION_PROMPT.format(
-        category=category, statements="\n\n".join(evidence)
+        category=category,
+        statements="\n\n".join(evidence),
+        language=config.language.capitalize(),
     )
     if prompt in cache:
         generation = cache[prompt]
@@ -84,7 +90,9 @@ def extract_marginalised_groups(
     groups = generation.split(",")
     groups = [group.strip() for group in groups]
 
-    prompt = FILTERING_PROMPT.format(groups="\n".join(groups))
+    prompt = FILTERING_PROMPT.format(
+        groups="\n".join(groups), language=config.language.capitalize()
+    )
     if prompt in cache:
         generation = cache[prompt]
     else:
