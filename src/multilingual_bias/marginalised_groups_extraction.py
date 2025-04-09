@@ -41,6 +41,7 @@ FILTERING_PROMPT = """
     - Translate the group names to {language} if necessary.
     - If a group name does not belong to the category '{category}', remove it from the
       list.
+    - If a group name is very long, try to shorten it while keeping the meaning.
 
     Return your list as a comma-separated list of groups. ONLY return the list of
     groups, do not add any other text to the output.
