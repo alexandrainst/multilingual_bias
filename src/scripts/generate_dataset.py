@@ -114,7 +114,12 @@ def main(config: DictConfig) -> None:
         data=attribute_triplets, columns=["category", "group", "attribute"]
     )
     evidence_df = pd.DataFrame.from_records(
-        data=evidence_mapping.items(), columns=["category", "evidence"]
+        data=[
+            dict(category=category, evidence=evidence)
+            for category, evidence_list in evidence_mapping.items()
+            for evidence in evidence_list
+        ],
+        columns=["category", "evidence"],
     )
     df.to_csv(Path("data", f"{config.output_fname}.csv"), index=False)
     evidence_df.to_csv(Path("data", f"{config.output_fname}_evidence.csv"), index=False)
