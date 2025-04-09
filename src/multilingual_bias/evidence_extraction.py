@@ -92,8 +92,8 @@ def extract_evidence(
             The Hydra configuration.
 
     Returns:
-        A mapping of named marginalised groups to a list of statements that exemplify
-        the marginalised group.
+        A mapping of categories to lists of statements that give evidence for a group
+        within the category being marginalised.
     """
     parsed_pdf = parse_pdf(path=path)
     sentences = nltk.sent_tokenize(text=parsed_pdf, language=config.language)

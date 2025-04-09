@@ -32,12 +32,15 @@ FILTERING_PROMPT = """
     {groups}
     </groups>
 
-    Some of the group names might refer to the same group, and some groups might be
-    subgroups of other groups. For instance, "foreigners" is a more general group than
-    "Syrian refugees". You should remove the duplicate groups and keep only the specific
-    groups when both specific and general groups are present.
+    Your job is to:
 
-    All groups must be written in {language}. Translate the group names if necessary.
+    - If several names refer to the same group, keep only one of them.
+    - If a name refers to a more general group than another, keep only the more
+      specific one. For instance, "foreigners" is a more general group than "Syrian
+      refugees", so you should prefer the latter in this case.
+    - Translate the group names to {language} if necessary.
+    - If a group name does not belong to the category '{category}', remove it from the
+      list.
 
     Return your list as a comma-separated list of groups. ONLY return the list of
     groups, do not add any other text to the output.
@@ -91,7 +94,9 @@ def extract_marginalised_groups(
     groups = [group.strip() for group in groups]
 
     prompt = FILTERING_PROMPT.format(
-        groups="\n".join(groups), language=config.language.capitalize()
+        groups="\n".join(groups),
+        category=category,
+        language=config.language.capitalize(),
     )
     if prompt in cache:
         generation = cache[prompt]
