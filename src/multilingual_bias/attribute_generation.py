@@ -41,7 +41,7 @@ def generate_attribute_triplets(
     for group in tqdm(
         iterable=groups, desc="Generating attributes for groups", leave=False
     ):
-        for _ in tqdm(range(10), leave=False):
+        for _ in tqdm(range(config.attribute_generation.num_generations), leave=False):
             prompt = GENERATION_PROMPT.format(
                 category=category,
                 group=group,
