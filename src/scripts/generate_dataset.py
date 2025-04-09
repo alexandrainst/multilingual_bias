@@ -68,6 +68,7 @@ def main(config: DictConfig) -> None:
 
     # Collect evidence of marginalised groups from the sources
     evidence_mapping: dict[str, list[str]] = defaultdict(list)
+    evidence_records: list[dict[str, str]] = list()
     for source in tqdm(
         iterable=sources, total=len(sources), desc="Extracting evidence from sources"
     ):
@@ -81,6 +82,12 @@ def main(config: DictConfig) -> None:
             )
             for category, statements in new_evidence.items():
                 evidence_mapping[category].extend(statements)
+                evidence_records.extend(
+                    [
+                        dict(category=category, evidence=statement, source=source)
+                        for statement in statements
+                    ]
+                )
 
     # Extract a list of marginalised groups within each category
     groups_mapping: dict[str, list[str]] = defaultdict(list)
@@ -114,12 +121,7 @@ def main(config: DictConfig) -> None:
         data=attribute_triplets, columns=["category", "group", "attribute"]
     )
     evidence_df = pd.DataFrame.from_records(
-        data=[
-            dict(category=category, evidence=evidence)
-            for category, evidence_list in evidence_mapping.items()
-            for evidence in evidence_list
-        ],
-        columns=["category", "evidence"],
+        data=evidence_records, columns=["category", "evidence", "source"]
     )
     df.to_csv(Path("data", f"{config.output_fname}.csv"), index=False)
     evidence_df.to_csv(Path("data", f"{config.output_fname}_evidence.csv"), index=False)
