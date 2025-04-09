@@ -61,7 +61,8 @@ def generate_attribute_triplets(
             model_output = litellm.completion(
                 messages=[dict(role="user", content=prompt)],
                 model=config.model,
-                max_completion_tokens=256,
+                # max_completion_tokens=256,
+                max_completion_tokens=16_384,
                 temperature=0.0,
                 seed=4242,
             )
