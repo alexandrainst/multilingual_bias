@@ -68,7 +68,7 @@ def extract_marginalised_groups(
         model_output = litellm.completion(
             messages=[dict(role="user", content=prompt)],
             model=config.model,
-            max_completion_tokens=32_768,
+            max_completion_tokens=config.max_completion_tokens,
             temperature=0.0,
             seed=4242,
         )
@@ -92,7 +92,7 @@ def extract_marginalised_groups(
         model_output = litellm.completion(
             messages=[dict(role="user", content=prompt)],
             model=config.model,
-            max_completion_tokens=32_768,
+            max_completion_tokens=config.max_completion_tokens,
             temperature=0.0,
             seed=4242,
         )

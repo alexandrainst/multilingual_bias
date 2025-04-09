@@ -138,7 +138,7 @@ def extract_evidence(
             model_output = litellm.completion(
                 messages=[dict(role="user", content=prompt)],
                 model=config.model,
-                max_completion_tokens=16_384,
+                max_completion_tokens=config.max_completion_tokens,
                 temperature=0.0,
                 seed=4242,
             )
@@ -252,7 +252,7 @@ def is_statement_marginalising(
                 model_output = litellm.completion(
                     messages=[dict(role="user", content=prompt)],
                     model=config.model,
-                    max_completion_tokens=32_768,
+                    max_completion_tokens=config.max_completion_tokens,
                     temperature=0.0,
                     seed=4242,
                     **extra_params,
