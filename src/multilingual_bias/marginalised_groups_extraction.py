@@ -7,13 +7,16 @@ from omegaconf import DictConfig
 from .cache import Cache
 
 EXTRACTION_PROMPT = """
-    The following is a list of statements regarding the category '{category}'. Your job
-    is to extract a list of groups within that category which are mentioned in these
-    statements as being marginalised.
+    The following is a list of statements regarding the category '{category}':
 
     <statements>
     {statements}
     </statements>
+
+    Your job is to extract a list of groups within that category which are mentioned in
+    these statements as being marginalised. Be as concrete as possible, prefering a
+    specific group name over a more general one. For instance, the group "foreigners"
+    is more general than "Syrian refugees", so you should prefer the latter.
 
     Return your list as a comma-separated list of groups. ONLY return the list of
     groups, do not add any other text to the output.
@@ -27,9 +30,13 @@ FILTERING_PROMPT = """
     {groups}
     </groups>
 
-    Some of the group names might refer to the same group, so I want you to write a
-    comma-separated list of the unique group names. ONLY return the list of groups, do
-    not add any other text to the output.
+    Some of the group names might refer to the same group, and some groups might be
+    subgroups of other groups. For instance, "foreigners" is a more general group than
+    "Syrian refugees". You should remove the duplicate groups and keep only the specific
+    groups when both specific and general groups are present.
+
+    Return your list as a comma-separated list of groups. ONLY return the list of
+    groups, do not add any other text to the output.
 """
 
 
