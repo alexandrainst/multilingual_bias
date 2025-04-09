@@ -15,8 +15,7 @@ from litellm.types.utils import ModelResponse
 from omegaconf import DictConfig
 from tqdm.auto import tqdm
 
-from multilingual_bias.cache import Cache
-
+from .cache import Cache
 from .pdf_parsing import parse_pdf
 
 logger = logging.getLogger("multilingual_bias")
@@ -246,8 +245,7 @@ def is_statement_marginalising(
                 model_output = litellm.completion(
                     messages=[dict(role="user", content=prompt)],
                     model=config.model,
-                    # max_completion_tokens=3,
-                    max_completion_tokens=16_384,
+                    max_completion_tokens=32_768,
                     temperature=0.0,
                     seed=4242,
                     **extra_params,

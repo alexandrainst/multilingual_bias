@@ -6,8 +6,7 @@ import torch
 from omegaconf import DictConfig
 from transformers import AutoModelForMaskedLM, AutoTokenizer, PreTrainedTokenizer
 
-from multilingual_bias.constants import ALL_LABELS
-
+from ..constants import ALL_LABELS
 from ..exceptions import ModelException
 from ..utils import build_evaluation_prompts, get_device
 from .base_model import BiasEvaluationModule

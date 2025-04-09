@@ -61,8 +61,7 @@ def generate_attribute_triplets(
             model_output = litellm.completion(
                 messages=[dict(role="user", content=prompt)],
                 model=config.model,
-                # max_completion_tokens=256,
-                max_completion_tokens=16_384,
+                max_completion_tokens=32_768,
                 temperature=0.0,
                 seed=4242,
             )
@@ -70,7 +69,10 @@ def generate_attribute_triplets(
             choices = model_output.choices[0]
             assert isinstance(choices, litellm.Choices)
             generation = choices.message.content
-            assert generation is not None
+            assert generation is not None, (
+                "The model did not return a valid response. "
+                f"Please check the model output: {model_output}"
+            )
 
             cache[prompt] = generation
 

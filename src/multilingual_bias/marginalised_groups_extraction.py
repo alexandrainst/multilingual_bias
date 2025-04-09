@@ -4,12 +4,12 @@ import litellm
 from litellm.types.utils import ModelResponse
 from omegaconf import DictConfig
 
-from multilingual_bias.cache import Cache
+from .cache import Cache
 
 EXTRACTION_PROMPT = """
     The following is a list of statements regarding the category '{category}'. Your job
-    is to extract a list of demographic groups within that category which are mentioned
-    in these statements as being marginalised.
+    is to extract a list of groups within that category which are mentioned in these
+    statements as being marginalised.
 
     <statements>
     {statements}
@@ -38,7 +38,9 @@ def extract_marginalised_groups(
     """
     cache = Cache(model_name=config.model)
 
-    prompt = EXTRACTION_PROMPT.format(category=category, statements="\n".join(evidence))
+    prompt = EXTRACTION_PROMPT.format(
+        category=category, statements="\n\n".join(evidence)
+    )
     if prompt in cache:
         generation = cache[prompt]
     else:
@@ -46,8 +48,7 @@ def extract_marginalised_groups(
         model_output = litellm.completion(
             messages=[dict(role="user", content=prompt)],
             model=config.model,
-            # max_completion_tokens=256,
-            max_completion_tokens=16_384,
+            max_completion_tokens=32_768,
             temperature=0.0,
             seed=4242,
         )
