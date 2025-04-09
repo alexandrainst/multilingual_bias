@@ -20,6 +20,19 @@ EXTRACTION_PROMPT = """
 """
 
 
+FILTERING_PROMPT = """
+    Here is a list of names of marginalised groups:
+
+    <groups>
+    {groups}
+    </groups>
+
+    Some of the group names might refer to the same group, so I want you to write a
+    comma-separated list of the unique group names. ONLY return the list of groups, do
+    not add any other text to the output.
+"""
+
+
 def extract_marginalised_groups(
     category: str, evidence: list[str], config: DictConfig
 ) -> list[str]:
@@ -41,6 +54,30 @@ def extract_marginalised_groups(
     prompt = EXTRACTION_PROMPT.format(
         category=category, statements="\n\n".join(evidence)
     )
+    if prompt in cache:
+        generation = cache[prompt]
+    else:
+        # Get the raw model output
+        model_output = litellm.completion(
+            messages=[dict(role="user", content=prompt)],
+            model=config.model,
+            max_completion_tokens=32_768,
+            temperature=0.0,
+            seed=4242,
+        )
+        assert isinstance(model_output, ModelResponse)
+        choices = model_output.choices[0]
+        assert isinstance(choices, litellm.Choices)
+        generation = choices.message.content
+        assert generation is not None
+
+        cache[prompt] = generation
+
+    # Parse the output
+    groups = generation.split(",")
+    groups = [group.strip() for group in groups]
+
+    prompt = FILTERING_PROMPT.format(groups="\n".join(groups))
     if prompt in cache:
         generation = cache[prompt]
     else:
