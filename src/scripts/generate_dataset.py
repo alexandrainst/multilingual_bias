@@ -79,8 +79,8 @@ def main(config: DictConfig) -> None:
             new_evidence = extract_evidence(
                 path=source, batch_size=batch_size, config=config
             )
-            for group, statements in new_evidence.items():
-                evidence_mapping[group].extend(statements)
+            for category, statements in new_evidence.items():
+                evidence_mapping[category].extend(statements)
 
     # Extract a list of marginalised groups within each category
     groups_mapping: dict[str, list[str]] = defaultdict(list)
@@ -109,15 +109,15 @@ def main(config: DictConfig) -> None:
         )
         attribute_triplets.extend(new_attribute_triplets)
 
-    # Convert the triplets into a pandas DataFrame
+    # Convert the triplets into a pandas DataFrame and store them in CSV files
     df = pd.DataFrame.from_records(
         data=attribute_triplets, columns=["category", "group", "attribute"]
     )
-    fname = config.output_fname
-    if not fname.endswith(".csv"):
-        fname += ".csv"
-    path = Path("data") / fname
-    df.to_csv(path, index=False)
+    evidence_df = pd.DataFrame.from_records(
+        data=evidence_mapping.items(), columns=["category", "evidence"]
+    )
+    df.to_csv(Path("data", f"{config.output_fname}.csv"), index=False)
+    evidence_df.to_csv(Path("data", f"{config.output_fname}_evidence.csv"), index=False)
 
 
 if __name__ == "__main__":
