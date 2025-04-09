@@ -62,6 +62,17 @@ class Cache:
         hashed_key = self._hash_key(key=key)
         return hashed_key in self._cache
 
+    def __delitem__(self, key: str) -> None:
+        """Delete the generated text from the cache.
+
+        Args:
+            key:
+                The key to delete from the cache.
+        """
+        hashed_key = self._hash_key(key=key)
+        del self._cache[hashed_key]
+        self.cache_path.write_text(json.dumps(self._cache))
+
     def _hash_key(self, key: str) -> str:
         """Hash the key to use as an index in the cache.
 

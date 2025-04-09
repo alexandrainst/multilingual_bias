@@ -154,6 +154,7 @@ def extract_evidence(
         json_generation = re.search(pattern=r"{.*}", string=generation, flags=re.DOTALL)
         if json_generation is None:
             logger.error(f"Failed to find JSON in the model output: {generation}")
+            del cache[prompt]
             continue
         generation = json_generation.group(0)
 
@@ -161,8 +162,14 @@ def extract_evidence(
         try:
             new_evidence = json.loads(generation)
         except json.JSONDecodeError:
-            logger.error(f"Failed to parse the model output: {generation}")
-            continue
+            # Special case where the model gets confused about the quotes
+            generation = re.sub('[”"]+', '"', generation)
+            try:
+                new_evidence = json.loads(generation)
+            except json.JSONDecodeError:
+                logger.error(f"Failed to parse the model output: {generation}")
+                del cache[prompt]
+                continue
         if new_evidence == {}:
             continue
 
