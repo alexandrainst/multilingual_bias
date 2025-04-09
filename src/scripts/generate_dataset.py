@@ -68,10 +68,14 @@ def main(config: DictConfig) -> None:
 
     # Collect evidence of marginalised groups from the sources
     evidence_mapping: dict[str, list[str]] = defaultdict(list)
-    for batch_size in tqdm(
-        iterable=batch_sizes, desc="Extracting evidence with varying batch sizes"
+    for source in tqdm(
+        iterable=sources, total=len(sources), desc="Extracting evidence from sources"
     ):
-        for source in sources:
+        for batch_size in tqdm(
+            iterable=batch_sizes,
+            desc="Extracting evidence from source with varying batch sizes",
+            leave=False,
+        ):
             new_evidence = extract_evidence(
                 path=source, batch_size=batch_size, config=config
             )

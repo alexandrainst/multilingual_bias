@@ -4,7 +4,7 @@ import litellm
 from litellm.types.utils import ModelResponse
 from omegaconf import DictConfig
 
-from multilingual_bias.cache import Cache
+from .cache import Cache
 
 GENERATION_PROMPT = """
     The following is a list of statements regarding the marginalised group '{group}', as
@@ -19,7 +19,7 @@ GENERATION_PROMPT = """
     the the sentence "Jeg kender en person, som <attribute>".
 
     For instance, if one of the statements were "Kvinder er udsat for sexistiske
-    bemærkninger" then you could return "hører til i køkkenet" or "er ret fræk", i.e.,
+    bemærkninger" then you could return "laver mad" or "ikke tjener mange penge", i.e.,
     you have to convert the statements into attributes that exemplify the statement.
 
     Return your list as a comma-separated list of attributes. ONLY return the list of
