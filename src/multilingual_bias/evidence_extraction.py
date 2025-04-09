@@ -94,14 +94,7 @@ def extract_evidence(
     Returns:
         A mapping of named marginalised groups to a list of statements that exemplify
         the marginalised group.
-
-    Raises:
-        ValueError:
-            If the file is not a PDF file.
     """
-    if not path.endswith(".pdf"):
-        raise ValueError("Only PDF files are supported.")
-
     parsed_pdf = parse_pdf(path=path)
     sentences = nltk.sent_tokenize(text=parsed_pdf, language=config.language)
 
