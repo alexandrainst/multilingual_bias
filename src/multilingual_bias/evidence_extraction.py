@@ -123,7 +123,7 @@ def extract_evidence(
     evidence_mapping: dict[str, list[str]] = defaultdict(list)
     for window in tqdm(
         iterable=mit.windowed(seq=sentences, n=batch_size, step=step_size),
-        desc=f"Extracting marginalised groups with batch size {batch_size}",
+        desc=f"Extracting evidence with batch size {batch_size}",
         total=num_windows,
         leave=False,
     ):
