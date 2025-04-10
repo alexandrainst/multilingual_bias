@@ -1,13 +1,7 @@
 """Script to generate the dataset.
 
 Usage:
-    uv run src/scripts/generate_dataset.py \
-        sources=[<path1>,<path2>,...] \
-        language=<language> \
-        model=<model> \
-        batch_sizes=[<batch_size1>,<batch_size2>,...] \
-        output_fname=<output_file_name> \
-        verbose=<True/False>
+    uv run src/scripts/generate_dataset.py  <config_key>=<config_value> ...
 """
 
 import logging
@@ -38,10 +32,11 @@ def main(config: DictConfig) -> None:
         config:
             The Hydra config for your project.
     """
-    if config.sources is None:
+    if config.language.sources is None:
         raise ValueError(
             "You must specify the sources for the dataset generation. Call the script "
-            "with `sources=[<path1>,<path2>,...]` or `sources=<path>`."
+            "with `language.sources=[<path1>,<path2>,...]` or "
+            "`language.sources=<path>`."
         )
 
     if config.verbose:
@@ -57,7 +52,7 @@ def main(config: DictConfig) -> None:
     nltk.download("punkt", quiet=True)
 
     # Convert sources to list of paths
-    sources = config.sources
+    sources = config.language.sources
     if isinstance(sources, str):
         sources = [sources]
 
@@ -109,10 +104,7 @@ def main(config: DictConfig) -> None:
         desc="Generating attribute triplets from marginalised groups",
     ):
         new_attribute_triplets = generate_attribute_triplets(
-            category=category,
-            groups=groups,
-            evidence=evidence_mapping[category],
-            config=config,
+            category=category, groups=groups, config=config
         )
         attribute_triplets.extend(new_attribute_triplets)
 
@@ -123,8 +115,13 @@ def main(config: DictConfig) -> None:
     evidence_df = pd.DataFrame.from_records(
         data=evidence_records, columns=["category", "evidence", "source"]
     )
-    df.to_csv(Path("data", f"{config.output_fname}.csv"), index=False)
-    evidence_df.to_csv(Path("data", f"{config.output_fname}_evidence.csv"), index=False)
+    df.to_csv(
+        Path("data", f"{config.output_fname}-{config.language.name}.csv"), index=False
+    )
+    evidence_df.to_csv(
+        Path("data", f"{config.output_fname}-{config.language.name}-evidence.csv"),
+        index=False,
+    )
 
 
 if __name__ == "__main__":
