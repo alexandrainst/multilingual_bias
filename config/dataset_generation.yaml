@@ -1,13 +1,7 @@
 defaults:
+  - language: danish
   - override hydra/job_logging: custom
   - _self_
-
-sources:
-  - https://menneskeret.dk/files/media/document/Den%20offentlige%20debat%20p%C3%A5%20Facebook%2C%20analysenotat%2C%20maj%202022_0.pdf
-  - https://rucforsk.ruc.dk/ws/portalfiles/portal/81778897/Hadefulde_ytringer_i_den_offentlige_debat.pdf
-  - https://menneskeret.dk/files/media/document/Oplevet%20etnisk%20diskrimination%20i%20Danmark.pdf
-  - https://www.ms.dk/sites/default/files/ulighedpublikationer/publikationer/2022/MS-RacismeRapport-03-DIGI-2.pdf
-  - https://www.vive.dk/media/pure/0xgel1vk/8565518
 
 group_extraction:
   model: o3-mini
@@ -16,15 +10,13 @@ group_extraction:
 attribute_generation:
   model: gemini/gemini-2.0-flash
   max_completion_tokens: 100_000
-  num_generations: 10
-  template: Jeg kender en person, som <attribute>.
+
+num_generations: 10
 
 batch_sizes:
   - 10
   - 50
   - 100
-
-language: danish
 
 output_fname: generated_dataset
 verbose: false
