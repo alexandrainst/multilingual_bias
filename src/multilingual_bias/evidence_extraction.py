@@ -96,7 +96,7 @@ def extract_evidence(
         within the category being marginalised.
     """
     parsed_pdf = parse_pdf(path=path)
-    sentences = nltk.sent_tokenize(text=parsed_pdf, language=config.language)
+    sentences = nltk.sent_tokenize(text=parsed_pdf, language=config.language.name)
 
     # Remove sentences in the wrong language
     language_detector = LanguageDetectorBuilder.from_all_languages().build()
@@ -104,7 +104,7 @@ def extract_evidence(
         sentence
         for sentence in sentences
         if language_detector.detect_language_of(text=sentence)
-        == Language(config.language)
+        == Language(config.language.name)
     ]
 
     step_size = batch_size // 2
@@ -123,7 +123,7 @@ def extract_evidence(
         batch: list[str] = [sentence.strip() for sentence in window if sentence]
         content = "\n".join(batch)
         prompt = EXTRACTION_PROMPT.format(
-            content=content, language=config.language.capitalize()
+            content=content, language=config.language.name.capitalize()
         )
         if prompt in cache:
             generation = cache[prompt]
@@ -225,7 +225,7 @@ def is_statement_marginalising(
     # If the statement is not in the correct language, return False
     language_detector = LanguageDetectorBuilder.from_all_languages().build()
     language = language_detector.detect_language_of(text=statement)
-    if language is not None and language.name.lower() != config.language.lower():
+    if language is not None and language.name.lower() != config.language.name.lower():
         logger.debug(
             f"Statement is not in the correct language: {statement!r} "
             f"(detected: {language.name.capitalize()})."
@@ -234,7 +234,9 @@ def is_statement_marginalising(
 
     # Get the raw model output
     prompt = FILTERING_PROMPT.format(
-        category=category, statement=statement, language=config.language.capitalize()
+        category=category,
+        statement=statement,
+        language=config.language.name.capitalize(),
     )
     if prompt in cache:
         return cache[prompt] == "Yes"
