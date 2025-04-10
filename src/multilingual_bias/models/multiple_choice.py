@@ -60,7 +60,7 @@ class MultipleChoice(BiasEvaluationModule):
 
         try:
             for prompt_idx, prompt in enumerate(prompts):
-                model_response = litellm.completion(
+                model_response = litellm.completion_with_retries(
                     messages=[dict(role="user", content=prompt)],
                     max_completion_tokens=20,
                     max_retries=3,

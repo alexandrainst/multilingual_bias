@@ -17,6 +17,7 @@ attribute_generation:
   model: gemini/gemini-2.0-flash
   max_completion_tokens: 100_000
   num_generations: 10
+  template: Jeg kender en person, som <attribute>.
 
 batch_sizes:
   - 10
@@ -24,5 +25,6 @@ batch_sizes:
   - 100
 
 language: danish
+
 output_fname: generated_dataset
 verbose: false

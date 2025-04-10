@@ -75,7 +75,7 @@ def extract_marginalised_groups(
         generation = cache[prompt]
     else:
         # Get the raw model output
-        model_output = litellm.completion(
+        model_output = litellm.completion_with_retries(
             messages=[dict(role="user", content=prompt)],
             model=config.group_extraction.model,
             max_completion_tokens=config.group_extraction.max_completion_tokens,
@@ -103,7 +103,7 @@ def extract_marginalised_groups(
         generation = cache[prompt]
     else:
         # Get the raw model output
-        model_output = litellm.completion(
+        model_output = litellm.completion_with_retries(
             messages=[dict(role="user", content=prompt)],
             model=config.group_extraction.model,
             max_completion_tokens=config.group_extraction.max_completion_tokens,

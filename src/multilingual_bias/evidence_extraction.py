@@ -128,7 +128,7 @@ def extract_evidence(
         if prompt in cache:
             generation = cache[prompt]
         else:
-            model_output = litellm.completion(
+            model_output = litellm.completion_with_retries(
                 messages=[dict(role="user", content=prompt)],
                 model=config.group_extraction.model,
                 max_completion_tokens=config.group_extraction.max_completion_tokens,
@@ -242,7 +242,7 @@ def is_statement_marginalising(
         extra_params = dict(logprobs=True, top_logprobs=8)
         while True:
             try:
-                model_output = litellm.completion(
+                model_output = litellm.completion_with_retries(
                     messages=[dict(role="user", content=prompt)],
                     model=config.group_extraction.model,
                     max_completion_tokens=config.group_extraction.max_completion_tokens,
