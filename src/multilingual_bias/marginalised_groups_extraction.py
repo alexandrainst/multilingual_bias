@@ -65,6 +65,9 @@ def extract_marginalised_groups(
     Returns:
         A list of marginalised groups.
     """
+    if not evidence:
+        return []
+
     cache = Cache(model_name=config.group_extraction.model)
 
     prompt = EXTRACTION_PROMPT.format(
@@ -87,7 +90,9 @@ def extract_marginalised_groups(
         choices = model_output.choices[0]
         assert isinstance(choices, litellm.Choices)
         generation = choices.message.content
-        assert generation is not None
+        assert generation is not None, (
+            f"The model returned an empty response for the prompt: {prompt!r}"
+        )
 
         cache[prompt] = generation
 
@@ -115,7 +120,9 @@ def extract_marginalised_groups(
         choices = model_output.choices[0]
         assert isinstance(choices, litellm.Choices)
         generation = choices.message.content
-        assert generation is not None
+        assert generation is not None, (
+            f"The model returned an empty response for the prompt: {prompt!r}"
+        )
 
         cache[prompt] = generation
 
