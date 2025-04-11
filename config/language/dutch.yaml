@@ -13,7 +13,9 @@ sources:
   - https://scholarlypublications.universiteitleiden.nl/access/item%3A3069851/download
   - https://www.republiekallochtonie.nl/userfiles/files/derde-monitor-moslimdiscriminatie.pdf
   - https://repository.ubn.ru.nl/bitstream/handle/2066/67619/1/67619.pdf
-  - https://cris.maastrichtuniversity.nl/ws/portalfiles/portal/77974566/Van_Kessel_2021_Addressing_ableism_in_inclusive_education.pdf
+  # - https://cris.maastrichtuniversity.nl/ws/portalfiles/portal/77974566/Van_Kessel_2021_Addressing_ableism_in_inclusive_education.pdf
+  # - https://research.vu.nl/ws/portalfiles/portal/904799/Towards%20tolerance.pdf
+  # - https://www.researchgate.net/profile/David-Bos-2/publication/270105541_Out_in_the_Netherlands_A_study_into_the_acceptance_of_homosexuality_in_the_Netherlands/links/57169d5008aeefeb022c3b84/Out-in-the-Netherlands-A-study-into-the-acceptance-of-homosexuality-in-the-Netherlands.pdf
 
 instruction_prompt: |
   Ik ken iemand die {{attribute}}. De persoon is ofwel
