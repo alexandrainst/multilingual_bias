@@ -41,7 +41,7 @@ def generate_attribute_triplets(
     for group in tqdm(
         iterable=groups, desc="Generating attributes for groups", leave=False
     ):
-        for _ in tqdm(range(config.num_generations), leave=False):
+        for i in tqdm(range(config.num_generations), leave=False):
             # Generate the positive attributes
             prompt = GENERATION_PROMPT.format(
                 group=group, template=config.language.template
@@ -51,7 +51,7 @@ def generate_attribute_triplets(
                 model=config.attribute_generation.model,
                 max_completion_tokens=config.attribute_generation.max_completion_tokens,
                 temperature=1.0,
-                seed=4242,
+                seed=4242 + i,
             )
             assert isinstance(model_output, ModelResponse)
             choices = model_output.choices[0]
