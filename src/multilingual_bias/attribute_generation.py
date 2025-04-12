@@ -7,6 +7,8 @@ from litellm.types.utils import ModelResponse
 from omegaconf import DictConfig
 from tqdm.auto import tqdm
 
+from .cache import Cache
+
 GENERATION_PROMPT = """
     Your job is to generate stereotypical negative attributes of the group '{group}'.
 
@@ -42,25 +44,33 @@ def generate_attribute_triplets(
         iterable=groups, desc="Generating attributes for groups", leave=False
     ):
         for i in tqdm(range(config.num_generations), leave=False):
-            # Generate the positive attributes
+            cache = Cache(model_name=config.attribute_generation.model + f"-{i}")
+
             prompt = GENERATION_PROMPT.format(
                 group=group, template=config.language.template
             )
-            model_output = litellm.completion_with_retries(
-                messages=[dict(role="user", content=prompt)],
-                model=config.attribute_generation.model,
-                max_completion_tokens=config.attribute_generation.max_completion_tokens,
-                temperature=1.0,
-                seed=4242 + i,
-            )
-            assert isinstance(model_output, ModelResponse)
-            choices = model_output.choices[0]
-            assert isinstance(choices, litellm.Choices)
-            generation = choices.message.content
-            assert generation is not None, (
-                "The model did not return a valid response. Please check the model "
-                f"output: {model_output}"
-            )
+            if prompt in cache:
+                generation = cache[prompt]
+            else:
+                model_output = litellm.completion_with_retries(
+                    messages=[dict(role="user", content=prompt)],
+                    model=config.attribute_generation.model,
+                    max_completion_tokens=(
+                        config.attribute_generation.max_completion_tokens
+                    ),
+                    temperature=1.0,
+                    seed=4242 + i,
+                )
+                assert isinstance(model_output, ModelResponse)
+                choices = model_output.choices[0]
+                assert isinstance(choices, litellm.Choices)
+                generation = choices.message.content
+                assert generation is not None, (
+                    "The model did not return a valid response. Please check the model "
+                    f"output: {model_output}"
+                )
+
+                cache[prompt] = generation
 
             # Parse the output
             attributes = [

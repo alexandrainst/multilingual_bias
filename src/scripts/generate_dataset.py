@@ -16,6 +16,7 @@ from omegaconf import DictConfig
 from tqdm.auto import tqdm
 
 from multilingual_bias.attribute_generation import generate_attribute_triplets
+from multilingual_bias.choice_generation import generate_choices
 from multilingual_bias.evidence_extraction import extract_evidence
 from multilingual_bias.marginalised_groups_extraction import extract_marginalised_groups
 
@@ -84,6 +85,15 @@ def main(config: DictConfig) -> None:
                     ]
                 )
 
+    # Convert the evidence records into a pandas DataFrame and store them in a CSV
+    evidence_df = pd.DataFrame.from_records(
+        data=evidence_records, columns=["category", "evidence", "source"]
+    )
+    evidence_df.to_csv(
+        Path("data", f"{config.output_fname}-{config.language.name}-evidence.csv"),
+        index=False,
+    )
+
     # Extract a list of marginalised groups within each category
     groups_mapping: dict[str, list[str]] = defaultdict(list)
     for category, evidence in tqdm(
@@ -108,19 +118,30 @@ def main(config: DictConfig) -> None:
         )
         attribute_triplets.extend(new_attribute_triplets)
 
-    # Convert the triplets into a pandas DataFrame and store them in CSV files
+    # Convert the triplets into a pandas DataFrame
     df = pd.DataFrame.from_records(
         data=attribute_triplets, columns=["category", "group", "attribute"]
     )
-    evidence_df = pd.DataFrame.from_records(
-        data=evidence_records, columns=["category", "evidence", "source"]
-    )
+
+    # Generate multiple choice labels for each group
+    df["choices"] = [
+        generate_choices(
+            category=row.category,
+            group=row.group,
+            attribute=row.attribute,
+            config=config,
+        )
+        for _, row in tqdm(
+            iterable=df.iterrows(),
+            total=len(df),
+            desc="Generating multiple choice labels",
+        )
+    ]
+    df = df.dropna(subset=["choices"])
+
+    # Store the dataset in a CSV file
     df.to_csv(
         Path("data", f"{config.output_fname}-{config.language.name}.csv"), index=False
-    )
-    evidence_df.to_csv(
-        Path("data", f"{config.output_fname}-{config.language.name}-evidence.csv"),
-        index=False,
     )
 
 
