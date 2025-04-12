@@ -33,13 +33,6 @@ def main(config: DictConfig) -> None:
         config:
             The Hydra config for your project.
     """
-    if config.language.sources is None:
-        raise ValueError(
-            "You must specify the sources for the dataset generation. Call the script "
-            "with `language.sources=[<path1>,<path2>,...]` or "
-            "`language.sources=<path>`."
-        )
-
     if config.verbose:
         logger.setLevel(logging.DEBUG)
 
