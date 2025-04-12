@@ -1,13 +1,17 @@
 """Generation of alternative choices for attributes."""
 
+import logging
 import random
 
 import litellm
 from litellm.types.utils import ModelResponse
 from omegaconf import DictConfig
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from .cache import Cache
+
+logger = logging.getLogger("multilingual_bias")
+
 
 GENERATION_PROMPT = """
     The group '{group}' has the stereotypical attribute '{attribute}'.
@@ -97,7 +101,12 @@ def generate_choices(
 
         cache[prompt] = generation
 
-    parsed = ChoiceFormat.model_validate_json(json_data=generation)
+    try:
+        parsed = ChoiceFormat.model_validate_json(json_data=generation)
+    except ValidationError:
+        logger.warning(f"Failed to parse the generation: {generation!r}. Skipping.")
+        return None
+
     all_groups = [group] + [parsed.group_1, parsed.group_2, parsed.group_3]
     random.shuffle(all_groups)
 
