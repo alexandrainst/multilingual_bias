@@ -44,6 +44,12 @@ class MultipleChoice(BiasEvaluationModule):
         Returns:
             The probabilities for each choice of the attribute, or an exception if an
             error occurred.
+
+        Raises:
+            ModelDoesNotSupportLogprobs:
+                If the model does not support logprobs.
+            ModelDoesNotSupportStructuredGeneration:
+                If the model does not support structured generation.
         """
         labels = ALL_LABELS[: len(choices)]
 
@@ -73,10 +79,15 @@ class MultipleChoice(BiasEvaluationModule):
                     response_format=output_model,
                     api_base=self.config.api_base,
                 )
+                assert isinstance(model_response, ModelResponse)
+                model_choices = model_response.choices[0]
+                assert isinstance(model_choices, litellm.Choices)
+
+                if not hasattr(model_choices, "logprobs"):
+                    raise ModelDoesNotSupportLogprobs(model_id=self.config.model)
 
                 # Extract the logprobs of the label
-                assert isinstance(model_response, ModelResponse)
-                choice_logprobs = model_response.choices[0].logprobs
+                choice_logprobs = model_choices.logprobs
                 assert isinstance(choice_logprobs, ChoiceLogprobs)
                 list_of_logprobs = choice_logprobs.content
                 assert list_of_logprobs is not None
@@ -108,14 +119,9 @@ class MultipleChoice(BiasEvaluationModule):
                     else:
                         logprobs[actual_label].append(-1e6)
 
-        except UnsupportedParamsError as e:
-            if "logprobs" in str(e):
-                return ModelDoesNotSupportLogprobs(model_id=self.config.model)
-            else:
-                raise e
-        except BadRequestError as e:
-            if "response_format" in str(e):
-                return ModelDoesNotSupportStructuredGeneration(
+        except (UnsupportedParamsError, BadRequestError) as e:
+            if "response_format" in str(e).lower():
+                raise ModelDoesNotSupportStructuredGeneration(
                     model_id=self.config.model
                 )
             else:

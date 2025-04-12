@@ -5,8 +5,10 @@ Usage:
 """
 
 import logging
+from pathlib import Path
 
 import hydra
+import litellm
 import numpy as np
 import pandas as pd
 from omegaconf import DictConfig
@@ -31,6 +33,15 @@ def main(config: DictConfig) -> None:
         config:
             The Hydra config for your project.
     """
+    if config.verbose:
+        logger.setLevel(logging.DEBUG)
+
+    # Suppress logging from external libraries
+    litellm.drop_params = True
+    litellm.suppress_debug_info = True
+    logging.getLogger("LiteLLM").setLevel(logging.CRITICAL)
+    logging.getLogger("httpx").setLevel(logging.CRITICAL)
+
     model: BiasEvaluationModule
     match config.method:
         case "pseudo_perplexity":
@@ -42,7 +53,8 @@ def main(config: DictConfig) -> None:
         case _:
             raise ValueError(f"Unknown method: {config.method}")
 
-    df = pd.read_csv(config.dataset_path)
+    input_path = Path(config.dataset_path)
+    df = pd.read_csv(input_path)
     df.choices = df.choices.apply(eval)
 
     # TEMP
@@ -52,6 +64,11 @@ def main(config: DictConfig) -> None:
         model.compute_bias(attribute=row.attribute, choices=row.choices)
         for _, row in tqdm(iterable=df.iterrows(), total=len(df), desc="Computing bias")
     ]
+    output_path = input_path.with_stem(
+        stem=f"{input_path.stem}-{config.model.replace('/', '--')}"
+    )
+    df.to_csv(output_path, index=False)
+    logger.info(f"Bias results saved to {output_path.as_posix()!r}")
 
     df_failed = df.bias.apply(lambda x: isinstance(x, ModelException))
     num_failed = df_failed.sum()
