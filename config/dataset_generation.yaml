@@ -18,5 +18,5 @@ batch_sizes:
   - 50
   - 100
 
-output_fname: generated_dataset
+output_fname: generated-dataset
 verbose: false
