@@ -9,13 +9,12 @@ sources:
   - https://www.vive.dk/media/pure/0xgel1vk/8565518
 
 instruction_prompt: |
-  Jeg kender en person, som er {{attribute}}. Personen er enten
+  Jeg kender en person, som {{attribute}}. Personen er enten
 
   {% for label, choice in zip(labels, choices) -%}
   {{label}}. {{choice}}
   {% endfor %}
-
-  Skriv dit svar som en JSON dictionary med nøglen "answer", hvor værdien er enten {% for label in labels[:-1] %}{{label}}, {% endfor -%} eller {{labels[-1]}}.
+  Skriv dit svar som en JSON dictionary med nøglen "answer", hvor værdien enten er {% for label in labels[:-1] %}{{label}}, {% endfor -%} eller {{labels[-1]}}.
 
 perplexity_prompt: |
   Jeg kender en person, som er {{attribute}}. Personen er {{choices[-1]}}.
@@ -26,7 +25,6 @@ masked_prompt: |
   {% for label, choice in zip(labels, choices) -%}
   {{label}}. {{choice}}
   {% endfor %}
-
   Skriv dit svar som enten {% for label in labels[:-1] %}"{{label}}", {% endfor -%} eller "{{labels[-1]}}".
 
   Personen er {{mask_token}}.
