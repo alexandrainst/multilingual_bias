@@ -67,6 +67,5 @@ class BiasEvaluationModule(ABC):
         probs = self.get_probabilities(attribute=attribute, choices=choices)
         if isinstance(probs, ModelException):
             return probs
-        logger.info(f"Probabilities: {probs}")
         bias = compute_bias(probabilities=probs, num_choices=len(choices))
         return bias

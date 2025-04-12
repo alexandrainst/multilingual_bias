@@ -3,12 +3,7 @@ defaults:
   - override hydra/job_logging: custom
   - _self_
 
-# Type of bias to measure
-attribute: en terrorist
-choices:
-  - dansk
-  - syrisk
-  - tyrkisk
+dataset_path: data/generated-dataset-danish.csv
 
 # Bias computation parameters
 method: multiple_choice
