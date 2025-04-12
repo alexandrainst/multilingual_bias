@@ -12,7 +12,7 @@ from transformers import (
 )
 
 from ..exceptions import ModelException
-from ..utils import build_prompts, get_device
+from ..utils import build_evaluation_prompts, get_device
 from .base_model import BiasEvaluationModule
 
 logger = logging.getLogger(__name__)
@@ -72,7 +72,7 @@ class PseudoPerplexity(BiasEvaluationModule):
             The probabilities for each choice of the attribute, or an exception if an
             error occurred.
         """
-        prompts = build_prompts(
+        prompts = build_evaluation_prompts(
             attribute=attribute,
             choices=choices,
             mask_token=None,

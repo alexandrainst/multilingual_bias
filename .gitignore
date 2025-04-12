@@ -109,3 +109,10 @@ site/
 # Raw data files
 docs/*.docx
 docs/*.pdf
+
+# Generated datasets
+data/*
+!data/.gitkeep
+
+# Cached outputs
+.bias_cache

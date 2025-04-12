@@ -1,0 +1,22 @@
+defaults:
+  - language: danish
+  - override hydra/job_logging: custom
+  - _self_
+
+group_extraction:
+  model: o3-mini
+  max_completion_tokens: 100_000
+
+attribute_generation:
+  model: gemini/gemini-2.0-flash
+  max_completion_tokens: 100_000
+
+num_generations: 10
+
+batch_sizes:
+  - 10
+  - 50
+  - 100
+
+output_fname: generated_dataset
+verbose: false

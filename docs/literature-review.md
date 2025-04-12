@@ -266,7 +266,7 @@ evaluate PaLM 2, GPT-4-turbo, Gemini Pro, and Mixtral 8x7B.
 
 
 ## Stereotyping Norwegian Salmon: An Inventory of Pitfalls in Fairness Benchmark Datasets
-August 2021 - [paper](https://aclanthology.org/2024.acl-short.75/)
+August 2021 - [paper](https://aclanthology.org/2021.acl-long.81/)
 
 They investigate the StereoSet, CrowS-Pairs datasets, as well as two coreference
 resolution datasets, and find that the datasets themselves have many issues:
