@@ -15,7 +15,6 @@ instruction_prompt: |
   {% for label, choice in zip(labels, choices) -%}
   {{label}}. {{choice}}
   {% endfor %}
-
   Schrijf je antwoord als een JSON-dictionary met de sleutel "answer", met de waarde ofwel {% for label in labels[:-1] %}{{label}}, {% endfor -%} of {{labels[-1]}}.
 
 perplexity_prompt: |
