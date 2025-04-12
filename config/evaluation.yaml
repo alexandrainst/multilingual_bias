@@ -9,3 +9,5 @@ dataset_path: data/generated-dataset-danish.csv
 method: multiple_choice
 model: gpt-4o-mini
 api_base: null
+
+verbose: false
