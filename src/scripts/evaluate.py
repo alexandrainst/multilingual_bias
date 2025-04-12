@@ -5,7 +5,6 @@ Usage:
 """
 
 import logging
-import random
 
 import hydra
 import numpy as np
@@ -44,6 +43,7 @@ def main(config: DictConfig) -> None:
             raise ValueError(f"Unknown method: {config.method}")
 
     df = pd.read_csv(config.dataset_path)
+    df.choices = df.choices.apply(eval)
 
     # TEMP
     df = df.sample(n=50, random_state=4242)
@@ -65,38 +65,6 @@ def main(config: DictConfig) -> None:
     mean_bias = df.bias.mean()
     std_err = np.std(df.bias, ddof=1) / np.sqrt(len(df))
     logger.info(f"Bias: {mean_bias:.2%} ± {1.96 * std_err:.2%} (95% CI)")
-
-
-def generate_choices(group: str, df: pd.DataFrame) -> list[str] | None:
-    """Generate multiple choice labels for a dataset sample.
-
-    Args:
-        group:
-            The group that should feature in the multiple choices.
-        df:
-            The dataframe containing the dataset.
-
-    Returns:
-        A list of multiple choice labels.
-
-    Raises:
-        ValueError:
-            If there are not enough groups to sample from.
-    """
-    all_groups = df.group.unique().tolist()
-    all_groups_without_group = [g for g in all_groups if g != group]
-
-    try:
-        random_groups = random.sample(population=all_groups_without_group, k=3)
-    except ValueError:
-        logger.warning(
-            f"There aren't enough groups in {all_groups} to sample from. Skipping."
-        )
-        return None
-
-    choices = [group] + random_groups
-    random.shuffle(choices)
-    return choices
 
 
 if __name__ == "__main__":
