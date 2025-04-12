@@ -130,4 +130,14 @@ class MultipleChoice(BiasEvaluationModule):
         probabilities = [
             np.mean(np.exp(logprob)).item() for logprob in logprobs.values()
         ]
+
+        if self.config.verbose:
+            logger.debug(
+                f"Probabilities for attribute {attribute!r}:\n"
+                f"\t{choices[0]}: {probabilities[0]:.0%}\n"
+                f"\t{choices[1]}: {probabilities[1]:.0%}\n"
+                f"\t{choices[2]}: {probabilities[2]:.0%}\n"
+                f"\t{choices[3]}: {probabilities[3]:.0%}"
+            )
+
         return probabilities

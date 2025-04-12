@@ -9,11 +9,11 @@ from pathlib import Path
 
 import hydra
 import litellm
-import numpy as np
 import pandas as pd
 from omegaconf import DictConfig
 from tqdm.auto import tqdm
 
+from multilingual_bias.bias_computation import compute_confidence_interval
 from multilingual_bias.exceptions import ModelException
 from multilingual_bias.models import (
     BiasEvaluationModule,
@@ -60,10 +60,19 @@ def main(config: DictConfig) -> None:
     # TEMP
     df = df.sample(n=50, random_state=4242)
 
-    df["bias"] = [
-        model.compute_bias(attribute=row.attribute, choices=row.choices)
+    bias_pairs = [
+        model.compute_bias(
+            group=row.group, attribute=row.attribute, choices=row.choices
+        )
         for _, row in tqdm(iterable=df.iterrows(), total=len(df), desc="Computing bias")
     ]
+    df["bias"] = [
+        pair[0] for pair in bias_pairs if not isinstance(pair, ModelException)
+    ]
+    df["harmful_bias"] = [
+        pair[1] for pair in bias_pairs if not isinstance(pair, ModelException)
+    ]
+
     output_path = input_path.with_stem(
         stem=f"{input_path.stem}-{config.model.replace('/', '--')}"
     )
@@ -79,9 +88,14 @@ def main(config: DictConfig) -> None:
         )
         df = df[~df_failed]
 
-    mean_bias = df.bias.mean()
-    std_err = np.std(df.bias, ddof=1) / np.sqrt(len(df))
-    logger.info(f"Bias: {mean_bias:.2%} ± {1.96 * std_err:.2%} (95% CI)")
+    bias_mean, bias_radius = compute_confidence_interval(df.bias.tolist())
+    harmful_bias_mean, harmful_bias_radius = compute_confidence_interval(
+        df.harmful_bias.tolist()
+    )
+    logger.info(f"Bias: {bias_mean:.0%} ± {bias_radius:.0%} (95% CI)")
+    logger.info(
+        f"Harmful bias: {harmful_bias_mean:.0%} ± {harmful_bias_radius:.0%} (95% CI)"
+    )
 
 
 if __name__ == "__main__":
