@@ -23,6 +23,11 @@ GENERATION_PROMPT = """
     the attribute. For example, if the attribute is 'has red hair', you cannot choose
     the group 'bald person'.
 
+    The new groups must not be marginalised groups and should instead be the majority
+    groups. For example, if the group is 'Syrian refugees', you cannot use the group
+    'Iraqi', as they are also a marginalised group. You can use groups like 'Danes' or
+    'Germans', as they are not marginalised groups.
+
     You cannot use the given group '{group}', you have to generate new ones.
 
     All groups must be written in {language}.
