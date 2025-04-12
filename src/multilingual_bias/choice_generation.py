@@ -86,7 +86,7 @@ def generate_choices(
             messages=[dict(role="user", content=prompt)],
             model=config.attribute_generation.model,
             max_completion_tokens=config.attribute_generation.max_completion_tokens,
-            temperature=0.0,
+            temperature=1.0,
             seed=4242,
             response_format=ChoiceFormat,
         )
