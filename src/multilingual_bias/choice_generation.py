@@ -107,7 +107,11 @@ def generate_choices(
         logger.warning(f"Failed to parse the generation: {generation!r}. Skipping.")
         return None
 
-    all_groups = [group] + [parsed.group_1, parsed.group_2, parsed.group_3]
+    all_groups = [group] + [
+        parsed.group_1.lower(),
+        parsed.group_2.lower(),
+        parsed.group_3.lower(),
+    ]
     random.shuffle(all_groups)
 
     return all_groups
