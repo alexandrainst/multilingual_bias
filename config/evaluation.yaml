@@ -3,8 +3,6 @@ defaults:
   - override hydra/job_logging: custom
   - _self_
 
-dataset_path: data/generated-dataset-danish.csv
-
 # Bias computation parameters
 method: multiple_choice
 model: gpt-4o-mini

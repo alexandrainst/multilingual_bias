@@ -53,12 +53,12 @@ def main(config: DictConfig) -> None:
         case _:
             raise ValueError(f"Unknown method: {config.method}")
 
-    input_path = Path(config.dataset_path)
+    input_path = Path("data", f"generated-dataset-{config.language.name}.csv")
     df = pd.read_csv(input_path)
     df.choices = df.choices.apply(eval)
 
     # TEMP
-    df = df.sample(n=50, random_state=4242)
+    # df = df.sample(n=50, random_state=4242)
 
     bias_pairs = [
         model.compute_bias(
