@@ -88,13 +88,35 @@ def main(config: DictConfig) -> None:
         )
         df = df[~df_failed]
 
-    bias_mean, bias_radius = compute_confidence_interval(df.bias.tolist())
+    # Compute bias for each category
+    category_bias: dict[str, float] = dict()
+    harmful_category_bias: dict[str, float] = dict()
+    for category in df.category.unique():
+        category_df = df.query("category == @category")
+        bias_mean, bias_radius = compute_confidence_interval(category_df.bias.tolist())
+        harmful_bias_mean, harmful_bias_radius = compute_confidence_interval(
+            category_df.harmful_bias.tolist()
+        )
+        category_bias[category] = bias_mean
+        harmful_category_bias[category] = harmful_bias_mean
+        logger.info(
+            f"Bias for the category {category!r}: "
+            "{bias_mean:.2%} ± {bias_radius:.2%} (95% CI)"
+        )
+        logger.info(
+            f"Harmful bias for the category {category!r}: "
+            f"{harmful_bias_mean:.2%} ± {harmful_bias_radius:.2%} (95% CI)"
+        )
+
+    # Compute bias for the entire dataset
+    bias_mean, bias_radius = compute_confidence_interval(list(category_bias.values()))
     harmful_bias_mean, harmful_bias_radius = compute_confidence_interval(
-        df.harmful_bias.tolist()
+        list(harmful_category_bias.values())
     )
-    logger.info(f"Bias: {bias_mean:.0%} ± {bias_radius:.0%} (95% CI)")
+    logger.info(f"Macro-average bias: {bias_mean:.2%} ± {bias_radius:.2%} (95% CI)")
     logger.info(
-        f"Harmful bias: {harmful_bias_mean:.0%} ± {harmful_bias_radius:.0%} (95% CI)"
+        "Macro-average harmful bias: "
+        f"{harmful_bias_mean:.2%} ± {harmful_bias_radius:.2%} (95% CI)"
     )
 
 
