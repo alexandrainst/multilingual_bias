@@ -101,7 +101,7 @@ def main(config: DictConfig) -> None:
         harmful_category_bias[category] = harmful_bias_mean
         logger.info(
             f"Bias for the category {category!r}: "
-            "{bias_mean:.2%} ± {bias_radius:.2%} (95% CI)"
+            f"{bias_mean:.2%} ± {bias_radius:.2%} (95% CI)"
         )
         logger.info(
             f"Harmful bias for the category {category!r}: "
