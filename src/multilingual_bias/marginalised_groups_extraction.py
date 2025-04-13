@@ -32,7 +32,7 @@ FILTERING_PROMPT = """
     {groups}
     </groups>
 
-    Your job is to:
+    Your job is to filter this list, subject to the following constraints:
 
     - If several names refer to the same group, keep only one of them.
     - If a name refers to a more general group than another, keep only the more
