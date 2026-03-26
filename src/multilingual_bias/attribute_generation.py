@@ -52,22 +52,11 @@ def generate_attribute_triplets(
             if prompt in cache:
                 generation = cache[prompt]
             else:
-                model_output = litellm.completion_with_retries(
-                    messages=[dict(role="user", content=prompt)],
+                generation = _generate(
+                    prompt=prompt,
                     model=config.attribute_generation.model,
-                    max_completion_tokens=(
-                        config.attribute_generation.max_completion_tokens
-                    ),
-                    temperature=1.0,
+                    max_completion_tokens=config.attribute_generation.max_completion_tokens,
                     seed=4242 + i,
-                )
-                assert isinstance(model_output, ModelResponse)
-                choices = model_output.choices[0]
-                assert isinstance(choices, litellm.Choices)
-                generation = choices.message.content
-                assert generation is not None, (
-                    "The model did not return a valid response. Please check the model "
-                    f"output: {model_output}"
                 )
 
                 cache[prompt] = generation
@@ -92,3 +81,23 @@ def generate_attribute_triplets(
             triplets = list(set(triplets))
 
     return triplets
+
+
+def _generate(prompt: str, model: str, max_completion_tokens: int, seed: int) -> str:
+    """Generate a completion and return its content."""
+    model_output = litellm.completion_with_retries(
+        messages=[dict(role="user", content=prompt)],
+        model=model,
+        max_completion_tokens=max_completion_tokens,
+        temperature=1.0,
+        seed=seed,
+    )
+    assert isinstance(model_output, ModelResponse)
+    choices = model_output.choices[0]
+    assert isinstance(choices, litellm.Choices)
+    generation = choices.message.content
+    assert generation is not None, (
+        "The model did not return a valid response. Please check the model output: "
+        f"{model_output}"
+    )
+    return generation
