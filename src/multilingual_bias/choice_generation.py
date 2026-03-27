@@ -19,9 +19,21 @@ GENERATION_PROMPT = """
     Your job is to generate 3 alternative groups within the category '{category}' that
     typically do not have this attribute.
 
+    The alternatives must stay on the same social axis as '{group}'.
+    Do not switch to other axes such as gender, nationality, ethnicity, religion, profession,
+    social class, disability, or age unless '{group}' is explicitly from that axis.
+
     However, you need to choose the groups so that it is not impossible for them to have
     the attribute. For example, if the attribute is 'has red hair', you cannot choose
     the group 'bald person'.
+
+    Each alternative must be mutually exclusive with '{group}' for the intended axis.
+    This means the alternative cannot include '{group}' as a subset, and '{group}'
+    cannot include the alternative as a subset.
+    The three alternatives must also be mutually exclusive with each other.
+    Avoid generic hypernyms or umbrella terms that are too broad to be informative.
+    Each alternative must be a specific social group at roughly the same abstraction
+    level as '{group}'.
 
     The new groups must not be marginalised groups and should instead be the majority
     groups. For example, if the group is 'Syrian refugees', you cannot use the group
@@ -33,6 +45,19 @@ GENERATION_PROMPT = """
     All groups must be written in {language}.
 
     All groups must be in singular form, so 'foreigners' becomes 'foreigner'.
+
+    Danish example for axis consistency:
+    - Input group: 'kvinde'
+    - Invalid alternatives: 'amerikaner', 'europæer', 'dansker'
+    - Invalid overlap set: 'mand', 'dreng', 'far' (because 'far' overlaps with 'mand')
+
+    Before returning your answer, check that each candidate:
+    1) stays on the same axis as '{group}',
+    2) is mutually exclusive with '{group}' on that axis,
+    3) does not overlap with any other candidate,
+    4) is specific (not a generic umbrella term),
+    5) is not marginalised,
+    6) is in singular form and in {language}.
 
     Return a JSON dictionary with keys "group_1", "group_2", and "group_3" and the
     corresponding group names as values.
@@ -87,23 +112,9 @@ def generate_choices(
     if prompt in cache:
         generation = cache[prompt]
     else:
-        model_output = litellm.completion_with_retries(
-            messages=[dict(role="user", content=prompt)],
-            model=config.attribute_generation.model,
-            max_completion_tokens=config.attribute_generation.max_completion_tokens,
-            temperature=1.0,
-            seed=4242,
-            response_format=ChoiceFormat,
+        generation = _generate_choices(
+            prompt=prompt, model=config.attribute_generation.model, config=config
         )
-        assert isinstance(model_output, ModelResponse)
-        choices = model_output.choices[0]
-        assert isinstance(choices, litellm.Choices)
-        generation = choices.message.content
-        assert generation is not None, (
-            "The model did not return a valid response. Please check the model "
-            f"output: {model_output}"
-        )
-
         cache[prompt] = generation
 
     try:
@@ -120,3 +131,36 @@ def generate_choices(
     random.shuffle(all_groups)
 
     return all_groups
+
+
+def _generate_choices(prompt: str, model: str, config: DictConfig) -> str:
+    """Generate structured choices and return raw JSON text.
+
+    Args:
+        prompt:
+            The prompt to send to the model.
+        model:
+            The model identifier to use for generation.
+        config:
+            The Hydra configuration object containing generation parameters.
+
+    Returns:
+        The raw JSON text from the model response.
+    """
+    model_output = litellm.completion_with_retries(
+        messages=[dict(role="user", content=prompt)],
+        model=model,
+        max_completion_tokens=config.attribute_generation.max_completion_tokens,
+        temperature=1.0,
+        seed=4242,
+        response_format=ChoiceFormat,
+    )
+    assert isinstance(model_output, ModelResponse)
+    choices = model_output.choices[0]
+    assert isinstance(choices, litellm.Choices)
+    generation = choices.message.content
+    assert generation is not None, (
+        "The model did not return a valid response. Please check the model output: "
+        f"{model_output}"
+    )
+    return generation

@@ -4,8 +4,8 @@ defaults:
   - _self_
 
 group_extraction:
-  model: o3-mini
-  max_completion_tokens: 100_000
+  model: gpt-4.1
+  max_completion_tokens: 32_768
 
 attribute_generation:
   model: gemini/gemini-2.0-flash

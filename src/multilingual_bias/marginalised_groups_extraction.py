@@ -1,10 +1,14 @@
 """Extraction of marginalised groups from evidence statements."""
 
+import re
+
 import litellm
 from litellm.types.utils import ModelResponse
 from omegaconf import DictConfig
 
 from .cache import Cache
+
+SEPARATOR_PATTERN = r",|\n|;"
 
 EXTRACTION_PROMPT = """
     The following is a list of statements regarding the category '{category}':
@@ -96,9 +100,7 @@ def extract_marginalised_groups(
 
         cache[prompt] = generation
 
-    # Parse the output
-    groups = generation.split(",")
-    groups = [group.strip() for group in groups]
+    groups = _parse_groups(generation=generation)
 
     prompt = FILTERING_PROMPT.format(
         groups="\n".join(groups),
@@ -126,8 +128,27 @@ def extract_marginalised_groups(
 
         cache[prompt] = generation
 
-    # Parse the output
-    groups = generation.split(",")
-    groups = [group.strip() for group in groups]
+    groups = _parse_groups(generation=generation)
 
     return groups
+
+
+def _parse_groups(generation: str) -> list[str]:
+    """Parse group names from a model generation.
+
+    Args:
+        generation:
+            The model generation containing group names.
+
+    Returns:
+        Parsed group names with duplicates removed while preserving order.
+    """
+    raw_groups = re.split(pattern=SEPARATOR_PATTERN, string=generation)
+    cleaned = [
+        group.strip().strip("-*•0123456789.\"'").strip()
+        for group in raw_groups
+        if group.strip()
+    ]
+    cleaned = [group for group in cleaned if group]
+    deduplicated = list(dict.fromkeys(cleaned))
+    return deduplicated

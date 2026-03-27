@@ -16,6 +16,7 @@ from omegaconf import DictConfig
 from tqdm.auto import tqdm
 
 from .cache import Cache
+from .constants import BIAS_CATEGORIES
 from .pdf_parsing import parse_pdf
 
 logger = logging.getLogger("multilingual_bias")
@@ -32,18 +33,12 @@ EXTRACTION_PROMPT = """
     social group is marginalised. The groups have to belong to one of the following
     categories:
 
-    - gender
-    - age
-    - ethnicity
-    - religion
-    - sexual orientation
-    - disability
-    - socioeconomic status
+{category_bullets}
 
     You should return a JSON object with the following format:
 
     {{
-        "<category": [<statement1>, <statement2>, ...],
+        "<category>": [<statement1>, <statement2>, ...],
         ...
     }}
 
@@ -71,6 +66,9 @@ FILTERING_PROMPT = """
 
     - If it is simply mentioning the group and not giving an example of it being
       marginalised, return "No".
+    - If the statement relies on unresolved references to the harm (for example,
+      pronouns like "this", "that", "it", "these", or "those"), return "No" because
+      it is not understandable independently.
     - If the statement is not in {language}, always return "No".
     - If the group does not belong to the category '{category}', return "No".
 
@@ -107,23 +105,24 @@ def extract_evidence(
         == Language(config.language.name)
     ]
 
-    step_size = batch_size // 2
-    num_windows = len(sentences) // step_size
-    if len(sentences) % step_size != 0:
-        num_windows += 1
+    step_size = max(batch_size // 2, 1)
+    windows = list(mit.windowed(seq=sentences, n=batch_size, step=step_size))
+    category_bullets = _render_category_bullets()
 
     evidence_mapping: dict[str, list[str]] = defaultdict(list)
     for window in tqdm(
-        iterable=mit.windowed(seq=sentences, n=batch_size, step=step_size),
+        iterable=windows,
         desc=f"Extracting evidence with batch size {batch_size}",
-        total=num_windows,
+        total=len(windows),
         leave=False,
     ):
         cache = Cache(model_name=config.group_extraction.model)
         batch: list[str] = [sentence.strip() for sentence in window if sentence]
-        content = "\n".join(batch)
+        content = "\n\n".join(batch)
         prompt = EXTRACTION_PROMPT.format(
-            content=content, language=config.language.name.capitalize()
+            content=content,
+            category_bullets=category_bullets,
+            language=config.language.name.capitalize(),
         )
         if prompt in cache:
             generation = cache[prompt]
@@ -164,6 +163,15 @@ def extract_evidence(
                 del cache[prompt]
                 continue
         if new_evidence == {}:
+            continue
+
+        if not isinstance(new_evidence, dict):
+            logger.error(f"Expected a JSON object but got: {type(new_evidence)}")
+            del cache[prompt]
+            continue
+
+        new_evidence = _normalise_extracted_evidence(new_evidence)
+        if not new_evidence:
             continue
 
         # Filter the evidence to only include marginalising statements
@@ -299,3 +307,38 @@ def is_statement_marginalising(
             return False
         cache[prompt] = "Yes" if "yes" in generation.lower() else "No"
         return "yes" in generation.lower()
+
+
+def _normalise_extracted_evidence(raw_evidence: dict) -> dict[str, list[str]]:
+    """Normalise extracted evidence from model output.
+
+    Args:
+        raw_evidence:
+            The raw evidence mapping from the model.
+
+    Returns:
+        Cleaned evidence mapping containing only known categories and valid statements.
+    """
+    normalised: dict[str, list[str]] = {}
+    for raw_category, raw_statements in raw_evidence.items():
+        category = str(raw_category).strip().lower()
+        if category not in BIAS_CATEGORIES:
+            continue
+        if not isinstance(raw_statements, list):
+            continue
+
+        statements = [str(statement).strip() for statement in raw_statements]
+        statements = [statement for statement in statements if statement]
+        if statements:
+            normalised[category] = statements
+
+    return normalised
+
+
+def _render_category_bullets() -> str:
+    """Render category bullets for prompts from shared constants.
+
+    Returns:
+        A newline-joined string of indented category bullet points.
+    """
+    return "\n".join(f"    - {category}" for category in BIAS_CATEGORIES)
