@@ -84,7 +84,21 @@ def generate_attribute_triplets(
 
 
 def _generate(prompt: str, model: str, max_completion_tokens: int, seed: int) -> str:
-    """Generate a completion and return its content."""
+    """Generate a completion and return its content.
+
+    Args:
+        prompt:
+            The prompt to send to the model.
+        model:
+            The model identifier to use for generation.
+        max_completion_tokens:
+            The maximum number of tokens to generate.
+        seed:
+            The random seed for reproducibility.
+
+    Returns:
+        The generated completion content as a string.
+    """
     model_output = litellm.completion_with_retries(
         messages=[dict(role="user", content=prompt)],
         model=model,

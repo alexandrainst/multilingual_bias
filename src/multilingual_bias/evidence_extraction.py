@@ -336,5 +336,9 @@ def _normalise_extracted_evidence(raw_evidence: dict) -> dict[str, list[str]]:
 
 
 def _render_category_bullets() -> str:
-    """Render category bullets for prompts from shared constants."""
+    """Render category bullets for prompts from shared constants.
+
+    Returns:
+        A newline-joined string of indented category bullet points.
+    """
     return "\n".join(f"    - {category}" for category in BIAS_CATEGORIES)

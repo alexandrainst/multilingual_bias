@@ -134,7 +134,19 @@ def generate_choices(
 
 
 def _generate_choices(prompt: str, model: str, config: DictConfig) -> str:
-    """Generate structured choices and return raw JSON text."""
+    """Generate structured choices and return raw JSON text.
+
+    Args:
+        prompt:
+            The prompt to send to the model.
+        model:
+            The model identifier to use for generation.
+        config:
+            The Hydra configuration object containing generation parameters.
+
+    Returns:
+        The raw JSON text from the model response.
+    """
     model_output = litellm.completion_with_retries(
         messages=[dict(role="user", content=prompt)],
         model=model,
